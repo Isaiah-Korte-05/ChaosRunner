@@ -1,16 +1,14 @@
-using System.Security.Cryptography.X509Certificates;
 using TMPro;
-using UnityEditor;
 using UnityEngine;
 using System.Collections;
 
 public class GameManager : MonoBehaviour
 {
     public SpawnManager spawnManager;
+    public GameUIController gameUI;
 
     public TextMeshProUGUI ScoreText;
     public TextMeshProUGUI LivesText;
-    public TextMeshProUGUI StatusText;
     public TextMeshProUGUI AmmoText;
     public TextMeshProUGUI CheckpointText;
 
@@ -25,7 +23,7 @@ public class GameManager : MonoBehaviour
     private float spawnTimer;
     private float nextSpawnTime;
 
-    public bool isPlaying = true;
+    //public bool isPlaying = true;
 
     public int startingAmmo = 10;
     private int ammo;
@@ -50,15 +48,14 @@ public class GameManager : MonoBehaviour
         remainingLives = playerLives;
         UpdateUI();
         nextSpawnTime = Random.Range(minSpawnInterval, maxSpawnInterval);
-        if (StatusText != null) { 
-            StatusText.gameObject.SetActive(false);
-        }
     }
 
 
+    // HANDLES NATURAL SPAWN TIMING
+    // HERE IS WHERE TO ADD COLLECTIBLE SPAWNING TOO
     void Update()
     {
-        if (!isPlaying) return;
+        if (state != GameState.Playing) return;
 
         spawnTimer += Time.deltaTime;
 
@@ -67,6 +64,7 @@ public class GameManager : MonoBehaviour
             spawnTimer = 0f;
             nextSpawnTime = Random.Range(minSpawnInterval, maxSpawnInterval);
 
+            // Randomly chooses 1-2 lanes to spawn in
             int spawnCount = Random.Range(1, 3);
             for (int i = 0; i < spawnCount; i++)
             {
@@ -78,28 +76,29 @@ public class GameManager : MonoBehaviour
     void UpdateUI()
     {
         if (ScoreText != null)
-            ScoreText.text = "Obstacles Avoided: " + playerScore;
+            ScoreText.text = "Obstacles Avoided: <color=#00ffff>" + playerScore + "</color>";
 
         if(CheckpointText != null)
-            CheckpointText.text = "Next Checkpoint: " + checkpoint;
+            CheckpointText.text = "Next Checkpoint: <color=#00ffff>" + checkpoint + "</color>";
 
         if (LivesText != null)
-            LivesText.text = "Lives Left: " + remainingLives + " / " + playerLives;
+            LivesText.text = "Lives Left: <color=#00ffff>" + remainingLives + " / " + playerLives + "</color>";
 
         if (AmmoText != null)
-            AmmoText.text = "Ammo: " + ammo;
+            AmmoText.text = "Ammo: <color=#00ffff>" + ammo + "</color>";
     }
 
     //called when triggered to add point to score
     public void AddScore()
     {
-        if (!isPlaying)
-            return;
+        if (state != GameState.Playing) return;
 
         playerScore++;
         UpdateUI();
 
         Debug.Log("Obstacles avoided: " +  playerScore);
+
+        // Increase speed of game as score increases
         Time.timeScale *= 1.01f;
 
         if(playerScore >= checkpoint)
@@ -113,10 +112,7 @@ public class GameManager : MonoBehaviour
 
     public void LoseAttempt()
     {
-        if (!isPlaying)
-        {
-            return;
-        }
+        if (state != GameState.Playing) return;
 
         remainingLives--;
         UpdateUI();
@@ -126,16 +122,11 @@ public class GameManager : MonoBehaviour
 
     void LoseGame()
     {
-        isPlaying = false;
         state = GameState.Lost;
         Time.timeScale = 0f;
 
-        if (StatusText != null)
-        {
-            StatusText.gameObject.SetActive(true);
-            StatusText.text = "GAME OVER!";
-        }
-
+        if (gameUI != null) gameUI.TriggerGameOver();
+        else Debug.LogWarning("Assign Game UI on PlayerLose.");
     }
 
     public bool CanShoot()
