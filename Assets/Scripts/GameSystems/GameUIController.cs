@@ -15,6 +15,8 @@ public class GameUIController : MonoBehaviour
     private static bool playImmediatelyAfterReload = false;
     private bool showingInstructions;
 
+    private float timeScaleBeforePause = 1f;
+
     public GameManager gameManager;
 
     void Awake()
@@ -37,7 +39,7 @@ public class GameUIController : MonoBehaviour
     {
         state = next;
         showingInstructions = false;
-        Time.timeScale = next == GameState.Playing ? 1f : 0f;
+        Time.timeScale = next == GameState.Playing ? timeScaleBeforePause : 0f;
         if (mainMenuPanel != null)
             mainMenuPanel.SetActive(next == GameState.Menu);
         if (pausePanel != null)
@@ -52,7 +54,10 @@ public class GameUIController : MonoBehaviour
     public void PlayGame() { SetState(GameState.Playing); }
     public void PauseGame()
     {
-        if (state == GameState.Playing) SetState(GameState.Paused);
+        if (state == GameState.Playing) {
+            timeScaleBeforePause = Time.timeScale;
+            SetState(GameState.Paused);
+        }
     }
     public void ResumeGame()
     {

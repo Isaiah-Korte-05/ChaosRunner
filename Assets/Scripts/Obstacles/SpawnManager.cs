@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 [System.Serializable]
@@ -16,10 +18,9 @@ public class SpawnManager : MonoBehaviour
     public GameObject shieldPrefab;
     [Range(0f, 1f)] public float shieldChance = 0.08f;
 
-    public Transform[] spawnPoints;
+    [Range(0f, 1f)] public float twoObstacleChance = 0.4f;
 
-    public float accelerationRate = 0.05f;
-    public float maxTimeScale = 3.0f;
+    public Transform[] spawnPoints;
 
     private GameManager gameManager;
 
@@ -28,7 +29,7 @@ public class SpawnManager : MonoBehaviour
         gameManager = FindAnyObjectByType<GameManager>();
     }
 
-    public void SpawnObject()
+    public void SpawnWave()
     {
         if (spawnPoints.Length == 0)
         {
@@ -36,18 +37,42 @@ public class SpawnManager : MonoBehaviour
             return;
         }
 
-        Transform selectedSpawnPoint = spawnPoints[Random.Range(0, spawnPoints.Length)];
-
-        GameObject prefabToSpawn;
-        float yOffset = 0f;
-
-        if (shieldPrefab != null && Random.value < shieldChance)
+        int spawnCount = (Random.value < twoObstacleChance && spawnPoints.Length >= 2) ? 2 : 1;
+        
+        if(spawnCount == 1)
         {
-            prefabToSpawn = shieldPrefab;
+            Transform randomPoint = spawnPoints[Random.Range(0, spawnPoints.Length)];
+            SpawnAtPoint(randomPoint, excludeSway: false);
         }
+        // if two obstacles are to be spawned, don't spawn the sway obstacle
         else
         {
-            ObstacleType type = PickObstacleType();
+            List<Transform> availablePoints = new List<Transform>(spawnPoints);
+
+            for (int i = 0; i < 2; i++)
+            {
+                if (availablePoints.Count == 0) break;
+
+                int pointIndex = Random.Range(0, availablePoints.Count);
+                Transform chosenPoint = availablePoints[pointIndex];
+                availablePoints.RemoveAt(pointIndex); // Remove so the second obstacle uses a different point
+
+                SpawnAtPoint(chosenPoint, excludeSway: true);
+            }
+        }
+    }
+
+    private void SpawnAtPoint(Transform targetPoint, bool excludeSway)
+    {
+        GameObject prefabToSpawn;
+        float yOffset = 0f;
+        //if (!excludeSway && shieldPrefab != null && Random.value < shieldChance)
+        //{
+        //    prefabToSpawn = shieldPrefab;
+        //}
+        //else
+        {
+            ObstacleType type = PickObstacleType(excludeSway);
             if (type == null)
             {
                 Debug.Log("No obstacle types available.");
@@ -56,33 +81,37 @@ public class SpawnManager : MonoBehaviour
             prefabToSpawn = type.prefab;
             yOffset = type.yOffset;
         }
-
         Instantiate(
             prefabToSpawn,
-            selectedSpawnPoint.position + Vector3.up * yOffset,
-            selectedSpawnPoint.rotation * Quaternion.Euler(0, 180, 0)
+            targetPoint.position + Vector3.up * yOffset,
+            targetPoint.rotation * Quaternion.Euler(0, 180, 0)
         );
     }
 
-    ObstacleType PickObstacleType()
+    ObstacleType PickObstacleType(bool excludeSway)
     {
         int score = gameManager != null ? gameManager.playerScore : 0;
 
         float totalWeight = 0f;
-        foreach (ObstacleType t in obstacleTypes)
+        for (int i = 0; i < obstacleTypes.Length; i++)
+        {
+            if (excludeSway && i == 2) continue; // Skip the sway obstacle
+            ObstacleType t = obstacleTypes[i];
             if (t.prefab != null && score >= t.minScore) totalWeight += t.weight;
+        }
 
         if (totalWeight <= 0f) return null;
 
         float roll = Random.value * totalWeight;
-        ObstacleType last = null;
-        foreach (ObstacleType t in obstacleTypes)
+        for (int i = 0; i < obstacleTypes.Length; i++)
         {
+            if (excludeSway && i == 2) continue;
+            ObstacleType t = obstacleTypes[i];
             if (t.prefab == null || score < t.minScore || t.weight <= 0f) continue;
-            last = t;
+
             roll -= t.weight;
             if (roll <= 0f) return t;
         }
-        return last;
+        return null;
     }
 }

@@ -18,6 +18,8 @@ public class GameManager : MonoBehaviour
     public int checkpoint = 15;
     private int checkpointPassed = 0;
 
+    public float gameSpeedupFactor = 1.01f; // how much the game speeds up each time the player scores
+
     public float minSpawnInterval = 1.5f;
     public float maxSpawnInterval = 2f;
     private float spawnTimer;
@@ -48,9 +50,6 @@ public class GameManager : MonoBehaviour
         nextSpawnTime = Random.Range(minSpawnInterval, maxSpawnInterval);
     }
 
-
-    // HANDLES NATURAL SPAWN TIMING
-    // HERE IS WHERE TO ADD COLLECTIBLE SPAWNING TOO
     void Update()
     {
         if (state != GameState.Playing) return;
@@ -62,12 +61,12 @@ public class GameManager : MonoBehaviour
             spawnTimer = 0f;
             nextSpawnTime = Random.Range(minSpawnInterval, maxSpawnInterval);
 
-            // Randomly chooses 1-2 lanes to spawn in
-            int spawnCount = Random.Range(1, 3);
-            for (int i = 0; i < spawnCount; i++)
+            if(spawnManager == null)
             {
-                spawnManager.SpawnObject();
+                Debug.LogWarning("SpawnManager not assigned in GameManager.");
+                return;
             }
+            spawnManager.SpawnWave();
         }
     }
 
@@ -94,10 +93,10 @@ public class GameManager : MonoBehaviour
         playerScore++;
         UpdateUI();
 
-        Debug.Log("Obstacles avoided: " +  playerScore);
+        //Debug.Log("Obstacles avoided: " +  playerScore);
 
         // Increase speed of game as score increases
-        Time.timeScale *= 1.01f;
+        Time.timeScale *= gameSpeedupFactor;
 
         if(playerScore >= checkpoint)
         {
