@@ -15,10 +15,15 @@ public class ObstacleType
 public class SpawnManager : MonoBehaviour
 {
     public ObstacleType[] obstacleTypes;
-    public GameObject shieldPrefab;
-    [Range(0f, 1f)] public float shieldChance = 0.08f;
-
     [Range(0f, 1f)] public float twoObstacleChance = 0.4f;
+
+
+    [Header("Shield Settings")]
+    public GameObject shieldPrefab;
+    [Range(0f, 1f)] public float baseShieldChance = 0.03f;         // Starting chance (e.g., 3% - fairly rare)
+    public float shieldChanceIncreasePerScore = 0.001f;   // How much the chance increases per point scored
+    [Range(0f, 1f)] public float maxShieldChance = 0.20f;         // Cap so it doesn't become too common later on
+    public float shieldYOffset = 0f;
 
     public Transform[] spawnPoints;
 
@@ -66,11 +71,16 @@ public class SpawnManager : MonoBehaviour
     {
         GameObject prefabToSpawn;
         float yOffset = 0f;
-        //if (!excludeSway && shieldPrefab != null && Random.value < shieldChance)
-        //{
-        //    prefabToSpawn = shieldPrefab;
-        //}
-        //else
+        // Calculate the current shield chance based on the player's score
+        float currentShieldChance = GetCurrentShieldChance();
+
+        // Check if we should spawn a shield instead of an obstacle
+        if (shieldPrefab != null && Random.value < currentShieldChance)
+        {
+            prefabToSpawn = shieldPrefab;
+            yOffset = shieldYOffset;
+        }
+        else
         {
             ObstacleType type = PickObstacleType(excludeSway);
             if (type == null)
@@ -86,6 +96,18 @@ public class SpawnManager : MonoBehaviour
             targetPoint.position + Vector3.up * yOffset,
             targetPoint.rotation * Quaternion.Euler(0, 180, 0)
         );
+    }
+
+    // Calculates shield probability dynamically using the player's score
+    float GetCurrentShieldChance()
+    {
+        int score = gameManager != null ? gameManager.playerScore : 0;
+
+        // Base chance + incremental boost based on score
+        float calculatedChance = baseShieldChance + (score * shieldChanceIncreasePerScore);
+
+        // Clamp the value so it never exceeds maximum chance or drops below 0
+        return Mathf.Clamp(calculatedChance, 0f, maxShieldChance);
     }
 
     ObstacleType PickObstacleType(bool excludeSway)

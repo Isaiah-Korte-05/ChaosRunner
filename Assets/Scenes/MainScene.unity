@@ -977,6 +977,81 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 243614806}
   m_CullTransparentMesh: 1
+--- !u!1 &275275023
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 275275024}
+  - component: {fileID: 275275026}
+  - component: {fileID: 275275025}
+  m_Layer: 5
+  m_Name: ShieldTimerImage
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &275275024
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 275275023}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1.5, y: 1.5, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1579886434}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: -850, y: -150}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 1}
+--- !u!114 &275275025
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 275275023}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 10913, guid: 0000000000000000f000000000000000, type: 0}
+  m_Type: 3
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &275275026
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 275275023}
+  m_CullTransparentMesh: 1
 --- !u!1 &286311820
 GameObject:
   m_ObjectHideFlags: 0
@@ -2061,14 +2136,16 @@ MonoBehaviour:
     weight: 1
     minScore: 20
     yOffset: 0
+  twoObstacleChance: 0.4
   shieldPrefab: {fileID: 6354135915072783592, guid: fa179840d49fda0479de06e79518c407, type: 3}
-  shieldChance: 0.08
+  baseShieldChance: 0.03
+  shieldChanceIncreasePerScore: 0.001
+  maxShieldChance: 0.2
+  shieldYOffset: 0
   spawnPoints:
   - {fileID: 634163472}
   - {fileID: 638498416}
   - {fileID: 152741144}
-  accelerationRate: 0.05
-  maxTimeScale: 3
 --- !u!4 &476789549
 Transform:
   m_ObjectHideFlags: 0
@@ -2822,7 +2899,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &947454059
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3102,12 +3179,14 @@ MonoBehaviour:
   playerScore: 0
   remainingLives: 0
   checkpoint: 15
+  gameSpeedupFactor: 1.01
   minSpawnInterval: 1.5
   maxSpawnInterval: 2
   startingAmmo: 5
   shieldIsActive: 0
   shieldTime: 5
   shieldVisual: {fileID: 1112793008}
+  shieldFillImage: {fileID: 275275025}
   state: 0
 --- !u!4 &1098953636
 Transform:
@@ -4760,7 +4839,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &1579886434
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4777,6 +4856,7 @@ RectTransform:
   - {fileID: 604264463}
   - {fileID: 1483026540}
   - {fileID: 333517154}
+  - {fileID: 275275024}
   m_Father: {fileID: 469170734}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}

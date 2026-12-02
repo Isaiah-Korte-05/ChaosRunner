@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using System.Collections;
 
 public class GameManager : MonoBehaviour
@@ -31,6 +32,7 @@ public class GameManager : MonoBehaviour
     public bool shieldIsActive = false;
     public float shieldTime = 5f;
     public GameObject shieldVisual;
+    public Image shieldFillImage;
     private Coroutine shieldRoutine;
 
     public enum GameState
@@ -48,6 +50,7 @@ public class GameManager : MonoBehaviour
         remainingLives = playerLives;
         UpdateUI();
         nextSpawnTime = Random.Range(minSpawnInterval, maxSpawnInterval);
+        DeactivateShield(); // Ensure shield is not active at the start
     }
 
     void Update()
@@ -92,8 +95,6 @@ public class GameManager : MonoBehaviour
 
         playerScore++;
         UpdateUI();
-
-        //Debug.Log("Obstacles avoided: " +  playerScore);
 
         // Increase speed of game as score increases
         Time.timeScale *= gameSpeedupFactor;
@@ -155,6 +156,8 @@ public class GameManager : MonoBehaviour
 
         shieldIsActive = false;
         if (shieldVisual != null) shieldVisual.SetActive(false);
+
+        if (shieldFillImage != null) shieldFillImage.gameObject.SetActive(false);
     }
 
     IEnumerator ShieldCountdown()
@@ -162,10 +165,32 @@ public class GameManager : MonoBehaviour
         shieldIsActive = true;
         if (shieldVisual != null) shieldVisual.SetActive(true);
 
-        yield return new WaitForSeconds(shieldTime);
+        if (shieldFillImage != null)
+        {
+            shieldFillImage.gameObject.SetActive(true);
+            shieldFillImage.fillAmount = 1f; // Start full
+        }
+
+        float elapsedTime = 0f;
+
+        while (elapsedTime < shieldTime)
+        {
+            // Account for timeScale if your game speeds up or pauses
+            elapsedTime += Time.unscaledDeltaTime;
+            float remainingTime = Mathf.Clamp(shieldTime - elapsedTime, 0f, shieldTime);
+
+            // Update the UI fill amount from 1 down to 0
+            if (shieldFillImage != null)
+            {
+                shieldFillImage.fillAmount = remainingTime / shieldTime;
+            }
+
+            yield return null;
+        }
 
         shieldIsActive = false;
         if (shieldVisual != null) shieldVisual.SetActive(false);
+        if (shieldFillImage != null) shieldFillImage.gameObject.SetActive(false);
         shieldRoutine = null;
     }
 }
