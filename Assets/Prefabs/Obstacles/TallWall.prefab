@@ -56,8 +56,30 @@ PrefabInstance:
       propertyPath: m_Name
       value: TallWall
       objectReference: {fileID: 0}
-    m_RemovedComponents: []
+    m_RemovedComponents:
+    - {fileID: -8424616821922749839, guid: b19979fd153755c40978b6a83f89073b, type: 3}
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 9144749981302401450, guid: b19979fd153755c40978b6a83f89073b, type: 3}
+      insertIndex: 4
+      addedObject: {fileID: 1135787918010775147}
   m_SourcePrefab: {fileID: 100100000, guid: b19979fd153755c40978b6a83f89073b, type: 3}
+--- !u!1 &9091254774734585763 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 9144749981302401450, guid: b19979fd153755c40978b6a83f89073b, type: 3}
+  m_PrefabInstance: {fileID: 54621147297928713}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1135787918010775147
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9091254774734585763}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 447cabd9d8cb3e845a23546e49992e4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ObstacleMovement
+  speed: 3
