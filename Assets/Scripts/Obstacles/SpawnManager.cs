@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 [System.Serializable]
@@ -22,8 +23,10 @@ public class SpawnManager : MonoBehaviour
     public float maxTimeScale = 3.0f;
 
     private GameManager gameManager;
+    private List<GameObject> spawnedObjects = new List<GameObject>();
 
-    void Start()
+
+   void Start()
     {
         gameManager = FindAnyObjectByType<GameManager>();
     }
@@ -57,11 +60,12 @@ public class SpawnManager : MonoBehaviour
             yOffset = type.yOffset;
         }
 
-        Instantiate(
+        GameObject obj = Instantiate(
             prefabToSpawn,
             selectedSpawnPoint.position + Vector3.up * yOffset,
             selectedSpawnPoint.rotation * Quaternion.Euler(0, 180, 0)
         );
+        spawnedObjects.Add(obj);
     }
 
     ObstacleType PickObstacleType()
@@ -84,5 +88,17 @@ public class SpawnManager : MonoBehaviour
             if (roll <= 0f) return t;
         }
         return last;
+    }
+
+    public void DestroyAllSpawnedObjects()
+    {
+        foreach (GameObject obj in spawnedObjects)
+        {
+            if (obj != null)
+            {
+                Destroy(obj);
+            }
+        }
+        spawnedObjects.Clear(); // Clear the list after destroying
     }
 }
