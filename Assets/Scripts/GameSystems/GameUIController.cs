@@ -14,6 +14,9 @@ public class GameUIController : MonoBehaviour
     public GameState state = GameState.Menu;
     private static bool playImmediatelyAfterReload = false;
     private bool showingInstructions;
+
+    public GameManager gameManager;
+
     void Awake()
     {
         // Pause before the first physics update in this scene.
@@ -84,10 +87,9 @@ public class GameUIController : MonoBehaviour
     public void TriggerGameOver()
     {
         if (state != GameState.Playing) return;
-        SpawnManager waves = null;
         if (gameOverDetailText != null)
-            gameOverDetailText.text = waves != null
-            ? "You reached checkpoint "
+            gameOverDetailText.text = gameManager != null
+            ? "You avoided <color=#00ffff>" + gameManager.playerScore + "</color> obstacles!"
             : "Try again!";
         SetState(GameState.GameOver);
     }

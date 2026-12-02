@@ -23,8 +23,6 @@ public class GameManager : MonoBehaviour
     private float spawnTimer;
     private float nextSpawnTime;
 
-    //public bool isPlaying = true;
-
     public int startingAmmo = 10;
     private int ammo;
 
