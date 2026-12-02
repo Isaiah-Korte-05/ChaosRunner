@@ -28,8 +28,10 @@ public class SpawnManager : MonoBehaviour
     public Transform[] spawnPoints;
 
     private GameManager gameManager;
+    private List<GameObject> spawnedObjects = new List<GameObject>();
 
-    void Start()
+
+   void Start()
     {
         gameManager = FindAnyObjectByType<GameManager>();
     }
@@ -135,5 +137,17 @@ public class SpawnManager : MonoBehaviour
             if (roll <= 0f) return t;
         }
         return null;
+    }
+
+    public void DestroyAllSpawnedObjects()
+    {
+        foreach (GameObject obj in spawnedObjects)
+        {
+            if (obj != null)
+            {
+                Destroy(obj);
+            }
+        }
+        spawnedObjects.Clear(); // Clear the list after destroying
     }
 }

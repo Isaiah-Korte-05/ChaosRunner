@@ -102,12 +102,20 @@ public class GameManager : MonoBehaviour
         if(playerScore >= checkpoint)
         {
             checkpointPassed++;
-            checkpoint += (int) ((float)checkpoint * (float)checkpointPassed * Mathf.Pow(0.8f, checkpointPassed));
+            remainingLives++;
+            checkpoint += (int) ((float)checkpoint * 1+((float)checkpointPassed * Mathf.Pow(0.8f, checkpointPassed)));
+            CheckpointPause();
             UpdateUI();
         }
 
     }
 
+    public void CheckpointPause()
+    {
+        spawnManager.DestroyAllSpawnedObjects();
+        nextSpawnTime = 4f;
+
+    }
     public void LoseAttempt()
     {
         if (state != GameState.Playing) return;
