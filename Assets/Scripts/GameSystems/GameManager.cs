@@ -1,16 +1,15 @@
-using System.Security.Cryptography.X509Certificates;
 using TMPro;
-using UnityEditor;
 using UnityEngine;
+using UnityEngine.UI;
 using System.Collections;
 
 public class GameManager : MonoBehaviour
 {
     public SpawnManager spawnManager;
+    public GameUIController gameUI;
 
     public TextMeshProUGUI ScoreText;
     public TextMeshProUGUI LivesText;
-    public TextMeshProUGUI StatusText;
     public TextMeshProUGUI AmmoText;
     public TextMeshProUGUI CheckpointText;
 
@@ -20,12 +19,12 @@ public class GameManager : MonoBehaviour
     public int checkpoint = 15;
     private int checkpointPassed = 0;
 
+    public float gameSpeedupFactor = 1.01f; // how much the game speeds up each time the player scores
+
     public float minSpawnInterval = 1.5f;
     public float maxSpawnInterval = 2f;
     private float spawnTimer;
     private float nextSpawnTime;
-
-    public bool isPlaying = true;
 
     public int startingAmmo = 10;
     private int ammo;
@@ -33,6 +32,7 @@ public class GameManager : MonoBehaviour
     public bool shieldIsActive = false;
     public float shieldTime = 5f;
     public GameObject shieldVisual;
+    public Image shieldFillImage;
     private Coroutine shieldRoutine;
 
     public enum GameState
@@ -50,15 +50,12 @@ public class GameManager : MonoBehaviour
         remainingLives = playerLives;
         UpdateUI();
         nextSpawnTime = Random.Range(minSpawnInterval, maxSpawnInterval);
-        if (StatusText != null) { 
-            StatusText.gameObject.SetActive(false);
-        }
+        DeactivateShield(); // Ensure shield is not active at the start
     }
-
 
     void Update()
     {
-        if (!isPlaying) return;
+        if (state != GameState.Playing) return;
 
         spawnTimer += Time.deltaTime;
 
@@ -67,40 +64,40 @@ public class GameManager : MonoBehaviour
             spawnTimer = 0f;
             nextSpawnTime = Random.Range(minSpawnInterval, maxSpawnInterval);
 
-            int spawnCount = Random.Range(1, 3);
-            for (int i = 0; i < spawnCount; i++)
+            if(spawnManager == null)
             {
-                spawnManager.SpawnObject();
+                Debug.LogWarning("SpawnManager not assigned in GameManager.");
+                return;
             }
+            spawnManager.SpawnWave();
         }
     }
 
     void UpdateUI()
     {
         if (ScoreText != null)
-            ScoreText.text = "Obstacles Avoided: " + playerScore;
+            ScoreText.text = "Obstacles Avoided: <color=#00ffff>" + playerScore + "</color>";
 
         if(CheckpointText != null)
-            CheckpointText.text = "Next Checkpoint: " + checkpoint;
+            CheckpointText.text = "Next Checkpoint: <color=#00ffff>" + checkpoint + "</color>";
 
         if (LivesText != null)
-            LivesText.text = "Lives Left: " + remainingLives + " / " + playerLives;
+            LivesText.text = "Lives Left: <color=#00ffff>" + remainingLives + " / " + playerLives + "</color>";
 
         if (AmmoText != null)
-            AmmoText.text = "Ammo: " + ammo;
+            AmmoText.text = "Ammo: <color=#00ffff>" + ammo + "</color>";
     }
 
     //called when triggered to add point to score
     public void AddScore()
     {
-        if (!isPlaying)
-            return;
+        if (state != GameState.Playing) return;
 
         playerScore++;
         UpdateUI();
 
-        Debug.Log("Obstacles avoided: " +  playerScore);
-        Time.timeScale *= 1.01f;
+        // Increase speed of game as score increases
+        Time.timeScale *= gameSpeedupFactor;
 
         if(playerScore >= checkpoint)
         {
@@ -121,10 +118,7 @@ public class GameManager : MonoBehaviour
     }
     public void LoseAttempt()
     {
-        if (!isPlaying)
-        {
-            return;
-        }
+        if (state != GameState.Playing) return;
 
         remainingLives--;
         UpdateUI();
@@ -134,16 +128,11 @@ public class GameManager : MonoBehaviour
 
     void LoseGame()
     {
-        isPlaying = false;
         state = GameState.Lost;
         Time.timeScale = 0f;
 
-        if (StatusText != null)
-        {
-            StatusText.gameObject.SetActive(true);
-            StatusText.text = "GAME OVER!";
-        }
-
+        if (gameUI != null) gameUI.TriggerGameOver();
+        else Debug.LogWarning("Assign Game UI on PlayerLose.");
     }
 
     public bool CanShoot()
@@ -175,6 +164,8 @@ public class GameManager : MonoBehaviour
 
         shieldIsActive = false;
         if (shieldVisual != null) shieldVisual.SetActive(false);
+
+        if (shieldFillImage != null) shieldFillImage.gameObject.SetActive(false);
     }
 
     IEnumerator ShieldCountdown()
@@ -182,10 +173,32 @@ public class GameManager : MonoBehaviour
         shieldIsActive = true;
         if (shieldVisual != null) shieldVisual.SetActive(true);
 
-        yield return new WaitForSeconds(shieldTime);
+        if (shieldFillImage != null)
+        {
+            shieldFillImage.gameObject.SetActive(true);
+            shieldFillImage.fillAmount = 1f; // Start full
+        }
+
+        float elapsedTime = 0f;
+
+        while (elapsedTime < shieldTime)
+        {
+            // Account for timeScale if your game speeds up or pauses
+            elapsedTime += Time.unscaledDeltaTime;
+            float remainingTime = Mathf.Clamp(shieldTime - elapsedTime, 0f, shieldTime);
+
+            // Update the UI fill amount from 1 down to 0
+            if (shieldFillImage != null)
+            {
+                shieldFillImage.fillAmount = remainingTime / shieldTime;
+            }
+
+            yield return null;
+        }
 
         shieldIsActive = false;
         if (shieldVisual != null) shieldVisual.SetActive(false);
+        if (shieldFillImage != null) shieldFillImage.gameObject.SetActive(false);
         shieldRoutine = null;
     }
 }

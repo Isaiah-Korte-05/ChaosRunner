@@ -14,7 +14,7 @@ GameObject:
   - component: {fileID: 5148305623122241890}
   - component: {fileID: 3243063068821069928}
   - component: {fileID: 7874382197294533584}
-  - component: {fileID: 9160920145294100537}
+  - component: {fileID: 8739752525513367905}
   m_Layer: 0
   m_Name: Shield
   m_TagString: Untagged
@@ -154,7 +154,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 584d7341552870b49a5727d4107b01d8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShieldPickup
---- !u!114 &9160920145294100537
+--- !u!114 &8739752525513367905
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
