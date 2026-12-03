@@ -12,15 +12,13 @@ public class GameManager : MonoBehaviour
 
     public TextMeshProUGUI ScoreText;
     public TextMeshProUGUI LivesText;
-    public TextMeshProUGUI AmmoText;
-    public TextMeshProUGUI CheckpointText;
 
     [Header("Initial Game Values")]
     public int playerLives = 1;
     public int playerScore = 0;
     public int remainingLives = 0;
     public int checkpoint = 15;
-    public int startingAmmo = 10;
+    public int maxAmmo = 5;
     private int ammo;
     private int checkpointPassed = 0;
 
@@ -30,13 +28,21 @@ public class GameManager : MonoBehaviour
     public float maxSpawnInterval = 2f;
     private float spawnTimer;
     private float nextSpawnTime;
+    public float checkpointPauseDuration = 4f; // Duration of pause when reaching a checkpoint
+    private Coroutine checkpointPauseRoutine;
 
     [Header("Shield Settings")]
     public bool shieldIsActive = false;
     public float shieldTime = 5f;
     public GameObject shieldVisual;
-    public Image shieldFillImage;
     private Coroutine shieldRoutine;
+
+    [Header("Bar UI References")]
+    public Image shieldFillImage;    
+    public Image scoreBar;
+    public Image healthBar;
+    public Image ammoBar;
+    public Image checkpointCountdown;
 
     [Header("Visual Feedback References")]
     public GameObject damageFlashUI;         // Optional: Full-screen red flash image for losing a life
@@ -56,7 +62,7 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
-        ammo = startingAmmo;
+        ammo = maxAmmo;
         remainingLives = playerLives;
         UpdateUI();
         nextSpawnTime = Random.Range(minSpawnInterval, maxSpawnInterval);
@@ -86,16 +92,35 @@ public class GameManager : MonoBehaviour
     void UpdateUI()
     {
         if (ScoreText != null)
-            ScoreText.text = "Score: <color=#00ffff>" + playerScore + "</color>";
-
-        if(CheckpointText != null)
-            CheckpointText.text = "Next Checkpoint: <color=#00ffff>" + checkpoint + "</color>";
+            ScoreText.text = "[ " + playerScore + " <color=#ffffff>/</color> " + checkpoint + " ]";
 
         if (LivesText != null)
-            LivesText.text = "Lives Left: <color=#00ffff>" + remainingLives + " / " + playerLives + "</color>";
+            LivesText.text = "[ " + remainingLives + " <color=#ffffff>/</color> " + playerLives + " ]";
 
-        if (AmmoText != null)
-            AmmoText.text = "Ammo: <color=#00ffff>" + ammo + "</color>";
+        // --- AMMO BAR FILL (fills up to max ammo) ---
+        if(ammoBar != null)
+        {
+            ammoBar.fillAmount = (float)ammo / maxAmmo;
+        }
+
+        // --- HEALTH BAR FILL (Counts down as lives are lost) ---
+        if (healthBar != null && playerLives > 0)
+        {
+            healthBar.fillAmount = (float)remainingLives / playerLives;
+        }
+
+        // --- CHECKPOINT PROGRESS BAR FILL (Counts up towards next checkpoint) ---
+        if (scoreBar != null)
+        {
+            if (checkpoint > 0)
+            {
+                scoreBar.fillAmount = Mathf.Clamp01((float)playerScore / checkpoint);
+            }
+            else
+            {
+                scoreBar.fillAmount = 1f;
+            }
+        }
     }
 
     //called when triggered to add point to score
@@ -127,8 +152,33 @@ public class GameManager : MonoBehaviour
     public void CheckpointPause()
     {
         spawnManager.DestroyAllSpawnedObjects();
-        nextSpawnTime = 4f;
+        nextSpawnTime = checkpointPauseDuration;
 
+        if (checkpointCountdown != null)
+        {
+            if (checkpointPauseRoutine != null) StopCoroutine(checkpointPauseRoutine);
+            checkpointPauseRoutine = StartCoroutine(CheckpointCountdown());
+        }
+    }
+
+    IEnumerator CheckpointCountdown()
+    {
+        checkpointCountdown.gameObject.SetActive(true);
+        checkpointCountdown.fillAmount = 1f; // Start full
+        float elapsedTime = 0f;
+
+        while (elapsedTime < checkpointPauseDuration)
+        {
+            elapsedTime += Time.unscaledDeltaTime;
+            float remainingTime = Mathf.Clamp(checkpointPauseDuration - elapsedTime, 0f, checkpointPauseDuration);
+
+            checkpointCountdown.fillAmount = remainingTime / checkpointPauseDuration;
+
+            yield return null;
+        }
+
+        checkpointCountdown.gameObject.SetActive(false);
+        checkpointPauseRoutine = null;
     }
     public void LoseAttempt()
     {
