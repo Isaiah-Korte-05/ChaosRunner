@@ -13,7 +13,6 @@ public class DespawnManager : MonoBehaviour
         if (other.CompareTag("Despawn"))
         {
             Destroy(gameObject);
-            //Debug.Log("Obstacle Cleared");
 
             // GAME MANAGER INCREASE SCORE HERE
             GameManager.AddScore();
@@ -22,16 +21,17 @@ public class DespawnManager : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             Destroy(gameObject);
-            //Debug.Log("Player hit!");
 
             // ONLY DECREASE LIFE IF SHIELD INACTIVE
             if (!GameManager.shieldIsActive)
             {
+                GameManager.TriggerDamageFeedback();
                 // GAME MANAGER DECREASE LIFE HERE
                 GameManager.LoseAttempt();
             }
             else
             {
+                GameManager.TriggerShieldHitFeedback();
                 GameManager.DeactivateShield();
             }
         }

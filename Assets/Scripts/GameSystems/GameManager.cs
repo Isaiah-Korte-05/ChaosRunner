@@ -6,6 +6,8 @@ using System.Collections;
 public class GameManager : MonoBehaviour
 {
     public SpawnManager spawnManager;
+
+    [Header("UI Objects")]
     public GameUIController gameUI;
 
     public TextMeshProUGUI ScoreText;
@@ -13,27 +15,33 @@ public class GameManager : MonoBehaviour
     public TextMeshProUGUI AmmoText;
     public TextMeshProUGUI CheckpointText;
 
+    [Header("Initial Game Values")]
     public int playerLives = 1;
     public int playerScore = 0;
     public int remainingLives = 0;
     public int checkpoint = 15;
+    public int startingAmmo = 10;
+    private int ammo;
     private int checkpointPassed = 0;
 
+    [Header("Spawn Settings")]
     public float gameSpeedupFactor = 1.01f; // how much the game speeds up each time the player scores
-
     public float minSpawnInterval = 1.5f;
     public float maxSpawnInterval = 2f;
     private float spawnTimer;
     private float nextSpawnTime;
 
-    public int startingAmmo = 10;
-    private int ammo;
-
+    [Header("Shield Settings")]
     public bool shieldIsActive = false;
     public float shieldTime = 5f;
     public GameObject shieldVisual;
     public Image shieldFillImage;
     private Coroutine shieldRoutine;
+
+    [Header("Visual Feedback References")]
+    public GameObject damageFlashUI;         // Optional: Full-screen red flash image for losing a life
+    public GameObject shieldFlashUI;         // Optional: Full-screen flash image for shield activation
+    public GameObject checkpointFlashUI;     // Optional: Full-screen flash image for reaching a checkpoint
 
     public enum GameState
     {
@@ -41,6 +49,8 @@ public class GameManager : MonoBehaviour
         Won,
         Lost
     }
+
+    [Header("Misc. Settings")]
     public GameState state = GameState.Playing;
     public static GameManager Instance { get; private set; }
 
@@ -76,7 +86,7 @@ public class GameManager : MonoBehaviour
     void UpdateUI()
     {
         if (ScoreText != null)
-            ScoreText.text = "Obstacles Avoided: <color=#00ffff>" + playerScore + "</color>";
+            ScoreText.text = "Score: <color=#00ffff>" + playerScore + "</color>";
 
         if(CheckpointText != null)
             CheckpointText.text = "Next Checkpoint: <color=#00ffff>" + checkpoint + "</color>";
@@ -105,6 +115,10 @@ public class GameManager : MonoBehaviour
             remainingLives++;
             checkpoint += (int) ((float)checkpoint * 1+((float)checkpointPassed * Mathf.Pow(0.8f, checkpointPassed)));
             CheckpointPause();
+            if(checkpointFlashUI != null)
+            {
+                StartCoroutine(FlashScreen(checkpointFlashUI));
+            }
             UpdateUI();
         }
 
@@ -200,5 +214,24 @@ public class GameManager : MonoBehaviour
         if (shieldVisual != null) shieldVisual.SetActive(false);
         if (shieldFillImage != null) shieldFillImage.gameObject.SetActive(false);
         shieldRoutine = null;
+    }
+
+    public void TriggerShieldHitFeedback()
+    {
+        if (shieldFlashUI != null)
+            StartCoroutine(FlashScreen(shieldFlashUI));
+    }
+
+    public void TriggerDamageFeedback()
+    {
+        if (damageFlashUI != null)
+            StartCoroutine(FlashScreen(damageFlashUI));
+    }
+
+    IEnumerator FlashScreen(GameObject flashUI)
+    {
+        flashUI.SetActive(true);
+        yield return new WaitForSeconds(0.25f);
+        flashUI.SetActive(false);
     }
 }
