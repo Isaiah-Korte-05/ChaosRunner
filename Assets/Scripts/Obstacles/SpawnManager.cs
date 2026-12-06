@@ -30,6 +30,13 @@ public class SpawnManager : MonoBehaviour
     [Range(0f, 1f)] public float coinSpawnChance = 0.6f;
     public float coinYOffset = 0f;
 
+    [Header("Ammo Settings")]
+    public GameObject ammoPrefab;
+    [Range(0f, 1f)] public float baseAmmoChance = 0.05f;
+    public float ammoChanceIncreasePerCoin = 0.001f;
+    [Range(0f, 1f)] public float maxAmmoChance = 0.25f;
+    public float ammoYOffset = 0f;
+
     public Transform[] spawnPoints;
 
     private GameManager gameManager;
@@ -100,6 +107,11 @@ public class SpawnManager : MonoBehaviour
             prefabToSpawn = shieldPrefab;
             yOffset = shieldYOffset;
         }
+        else if (ammoPrefab != null && Random.value < GetCurrentAmmoChance())
+        {
+            prefabToSpawn = ammoPrefab;
+            yOffset = ammoYOffset;
+        }
         else
         {
             ObstacleType type = PickObstacleType(excludeSway);
@@ -140,6 +152,18 @@ public class SpawnManager : MonoBehaviour
 
         // Clamp the value so it never exceeds maximum chance or drops below 0
         return Mathf.Clamp(calculatedChance, 0f, maxShieldChance);
+    }
+
+    // Calculates ammo probability dynamically using the player's score
+    float GetCurrentAmmoChance()
+    {
+        int coins = gameManager != null ? gameManager.GetCoinCount() : 0;
+
+        // Base chance + incremental boost based on score
+        float calculatedChance = baseAmmoChance + (coins * ammoChanceIncreasePerCoin);
+
+        // Clamp the value so it never exceeds maximum chance or drops below 0
+        return Mathf.Clamp(calculatedChance, 0f, maxAmmoChance);
     }
 
     ObstacleType PickObstacleType(bool excludeSway)

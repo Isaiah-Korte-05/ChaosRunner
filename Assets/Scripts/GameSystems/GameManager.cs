@@ -19,11 +19,13 @@ public class GameManager : MonoBehaviour
     public int remainingLives = 0;
     public int checkpoint = 15;
     public int maxAmmo = 5;
-    private int ammo;
+    private int ammo = 0;
     private int checkpointPassed = 0;
+    private int coinsCollected = 0;
 
     [Header("Spawn Settings")]
     public float gameSpeedupFactor = 1.01f; // how much the game speeds up each time the player scores
+    private float maxSpeedupFactor = 5.0f; // maximum speedup factor to prevent the game from becoming too fast
     public float minSpawnInterval = 1.5f;
     public float maxSpawnInterval = 2f;
     private float spawnTimer;
@@ -48,6 +50,7 @@ public class GameManager : MonoBehaviour
     public GameObject damageFlashUI;         // Optional: Full-screen red flash image for losing a life
     public GameObject shieldFlashUI;         // Optional: Full-screen flash image for shield activation
     public GameObject checkpointFlashUI;     // Optional: Full-screen flash image for reaching a checkpoint
+    public GameObject checkpointCompleteVisual;
 
     public enum GameState
     {
@@ -132,12 +135,14 @@ public class GameManager : MonoBehaviour
         UpdateUI();
 
         // Increase speed of game as score increases
-        Time.timeScale *= gameSpeedupFactor;
+        Time.timeScale = Mathf.Min(Time.timeScale * gameSpeedupFactor, maxSpeedupFactor);
+        Time.fixedDeltaTime = 0.02f * Time.timeScale; // Adjust fixedDeltaTime to match new timeScale
 
-        if(playerScore >= checkpoint)
+        if (playerScore >= checkpoint)
         {
             checkpointPassed++;
             remainingLives++;
+            playerLives++;
             checkpoint += (int) ((float)checkpoint * 1+((float)checkpointPassed * Mathf.Pow(0.8f, checkpointPassed)));
             CheckpointPause();
             if(checkpointFlashUI != null)
@@ -149,9 +154,29 @@ public class GameManager : MonoBehaviour
 
     }
 
+    public void AddCoin()
+    {
+        coinsCollected++;
+    }
+
+    public void AddAmmo()
+    {
+        if (ammo < maxAmmo)
+        {
+            ammo++;
+            UpdateUI();
+        }
+    }
+
+    public int GetCoinCount()
+    {
+        return coinsCollected;
+    }
+
     public void CheckpointPause()
     {
         spawnManager.DestroyAllSpawnedObjects();
+        DeactivateShield(); // Deactivate shield when reaching a checkpoint
         nextSpawnTime = checkpointPauseDuration;
 
         if (checkpointCountdown != null)
@@ -164,12 +189,13 @@ public class GameManager : MonoBehaviour
     IEnumerator CheckpointCountdown()
     {
         checkpointCountdown.gameObject.SetActive(true);
+        checkpointCompleteVisual.SetActive(true);
         checkpointCountdown.fillAmount = 1f; // Start full
         float elapsedTime = 0f;
 
         while (elapsedTime < checkpointPauseDuration)
         {
-            elapsedTime += Time.unscaledDeltaTime;
+            elapsedTime += Time.deltaTime;
             float remainingTime = Mathf.Clamp(checkpointPauseDuration - elapsedTime, 0f, checkpointPauseDuration);
 
             checkpointCountdown.fillAmount = remainingTime / checkpointPauseDuration;
@@ -178,6 +204,7 @@ public class GameManager : MonoBehaviour
         }
 
         checkpointCountdown.gameObject.SetActive(false);
+        checkpointCompleteVisual.SetActive(false);
         checkpointPauseRoutine = null;
     }
     public void LoseAttempt()
