@@ -2035,7 +2035,7 @@ MonoBehaviour:
     prefab: {fileID: 9091254774734585763, guid: 329dad634c0f6fc468d8ddf772e5f98b, type: 3}
     weight: 2
     minScore: 0
-    yOffset: 1.75
+    yOffset: 2.4
   - name: SwayWall
     prefab: {fileID: 6199573159344741629, guid: 82ad3fd7c4995b7469d151f29d74c351, type: 3}
     weight: 1
@@ -4071,15 +4071,15 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1193000151}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 1, z: -8}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0.34177, y: -2.86537, z: -18}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1112793012}
   - {fileID: 1528018739}
   - {fileID: 2008782823}
-  m_Father: {fileID: 0}
+  m_Father: {fileID: 1731343989}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1193000157
 MonoBehaviour:
@@ -4098,6 +4098,10 @@ MonoBehaviour:
   - 0
   - 3
   laneChangeSpeed: 15
+  normalHeight: 2
+  crouchHeight: 1
+  crouchTransitionSpeed: 15
+  playerVisual: {fileID: 0}
   targetJumpHeight: 4
   timeToApex: 0.6
   fallMultiplier: 2
@@ -4121,7 +4125,7 @@ MonoBehaviour:
   projectilePrefab: {fileID: 4772328959433675613, guid: ead23c03ba2818843acbe4596da1f952, type: 3}
   firePoint: {fileID: 2008782823}
   fireCooldown: 0.5
-  GameManager: {fileID: 0}
+  GameManager: {fileID: 1098953637}
 --- !u!1 &1196061342
 GameObject:
   m_ObjectHideFlags: 0
@@ -6402,6 +6406,38 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1652759833}
   m_CullTransparentMesh: 1
+--- !u!1 &1731343987
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1731343989}
+  m_Layer: 0
+  m_Name: Player
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1731343989
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1731343987}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.34177, y: 3.86537, z: 10}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1193000156}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1732771788
 GameObject:
   m_ObjectHideFlags: 0
@@ -8074,8 +8110,8 @@ SceneRoots:
   - {fileID: 410087041}
   - {fileID: 832575519}
   - {fileID: 69868436}
-  - {fileID: 1193000156}
   - {fileID: 2083085164}
+  - {fileID: 1731343989}
   - {fileID: 1504190518}
   - {fileID: 1098953636}
   - {fileID: 1112003732}

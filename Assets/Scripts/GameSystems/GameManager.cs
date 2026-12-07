@@ -128,8 +128,9 @@ public class GameManager : MonoBehaviour
         if (playerScore >= checkpoint)
         {
             checkpointPassed++;
-            remainingLives++;
-            playerLives++;
+            //remainingLives++;
+            //playerLives++;
+            remainingLives = Mathf.Min(remainingLives + 1, playerLives); // Maxes out possible lives, can swap back to previous system
             checkpoint += (int)((float)checkpoint * 1 + ((float)checkpointPassed * Mathf.Pow(0.8f, checkpointPassed)));
             CheckpointPause();
             gameUI.TriggerCheckpointFeedback();
