@@ -18,7 +18,7 @@ public class ShieldPickup : MonoBehaviour
         }
         else if (other.CompareTag("Despawn"))
         {
-            // if missed clear without effecting score
+            // if missed clear without affecting score
             Destroy(gameObject);
         }
     }

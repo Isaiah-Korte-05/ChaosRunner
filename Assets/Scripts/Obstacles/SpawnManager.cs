@@ -25,10 +25,22 @@ public class SpawnManager : MonoBehaviour
     [Range(0f, 1f)] public float maxShieldChance = 0.20f;         // Cap so it doesn't become too common later on
     public float shieldYOffset = 0f;
 
+    [Header("Coin Settings")]
+    public GameObject coinPrefab;
+    [Range(0f, 1f)] public float coinSpawnChance = 0.6f;
+    public float coinYOffset = 0f;
+
+    [Header("Ammo Settings")]
+    public GameObject ammoPrefab;
+    [Range(0f, 1f)] public float baseAmmoChance = 0.05f;
+    public float ammoChanceIncreasePerCoin = 0.001f;
+    [Range(0f, 1f)] public float maxAmmoChance = 0.25f;
+    public float ammoYOffset = 0f;
+
     public Transform[] spawnPoints;
 
     private GameManager gameManager;
-    private List<GameObject> spawnedObjects = new List<GameObject>();
+    private List<GameObject> spawnedObjects = new();
 
 
    void Start()
@@ -44,18 +56,19 @@ public class SpawnManager : MonoBehaviour
             return;
         }
 
+        List<Transform> availablePoints = new(spawnPoints);
         int spawnCount = (Random.value < twoObstacleChance && spawnPoints.Length >= 2) ? 2 : 1;
         
         if(spawnCount == 1)
         {
-            Transform randomPoint = spawnPoints[Random.Range(0, spawnPoints.Length)];
+            int pointIndex = Random.Range(0, availablePoints.Count);
+            Transform randomPoint = availablePoints[pointIndex];
+            availablePoints.RemoveAt(pointIndex);
             SpawnAtPoint(randomPoint, excludeSway: false);
         }
         // if two obstacles are to be spawned, don't spawn the sway obstacle
         else
         {
-            List<Transform> availablePoints = new List<Transform>(spawnPoints);
-
             for (int i = 0; i < 2; i++)
             {
                 if (availablePoints.Count == 0) break;
@@ -65,6 +78,18 @@ public class SpawnManager : MonoBehaviour
                 availablePoints.RemoveAt(pointIndex); // Remove so the second obstacle uses a different point
 
                 SpawnAtPoint(chosenPoint, excludeSway: true);
+            }
+        }
+
+        // Fill remaining empty spawn points with coins based on coinSpawnChance
+        if (coinPrefab != null)
+        {
+            foreach (Transform emptyPoint in availablePoints)
+            {
+                if (Random.value < coinSpawnChance)
+                {
+                    SpawnCoinAtPoint(emptyPoint);
+                }
             }
         }
     }
@@ -82,6 +107,11 @@ public class SpawnManager : MonoBehaviour
             prefabToSpawn = shieldPrefab;
             yOffset = shieldYOffset;
         }
+        else if (ammoPrefab != null && Random.value < GetCurrentAmmoChance())
+        {
+            prefabToSpawn = ammoPrefab;
+            yOffset = ammoYOffset;
+        }
         else
         {
             ObstacleType type = PickObstacleType(excludeSway);
@@ -93,11 +123,23 @@ public class SpawnManager : MonoBehaviour
             prefabToSpawn = type.prefab;
             yOffset = type.yOffset;
         }
-        Instantiate(
+        spawnedObjects.Add(Instantiate(
             prefabToSpawn,
             targetPoint.position + Vector3.up * yOffset,
             targetPoint.rotation * Quaternion.Euler(0, 180, 0)
-        );
+        ));
+    }
+
+    private void SpawnCoinAtPoint(Transform targetPoint)
+    {
+        if (coinPrefab != null)
+        {
+            spawnedObjects.Add(Instantiate(
+                coinPrefab,
+                targetPoint.position + Vector3.up * coinYOffset,
+                targetPoint.rotation * Quaternion.Euler(0, 180, 0)
+            ));
+        }
     }
 
     // Calculates shield probability dynamically using the player's score
@@ -110,6 +152,18 @@ public class SpawnManager : MonoBehaviour
 
         // Clamp the value so it never exceeds maximum chance or drops below 0
         return Mathf.Clamp(calculatedChance, 0f, maxShieldChance);
+    }
+
+    // Calculates ammo probability dynamically using the player's score
+    float GetCurrentAmmoChance()
+    {
+        int coins = gameManager != null ? gameManager.GetCoinCount() : 0;
+
+        // Base chance + incremental boost based on score
+        float calculatedChance = baseAmmoChance + (coins * ammoChanceIncreasePerCoin);
+
+        // Clamp the value so it never exceeds maximum chance or drops below 0
+        return Mathf.Clamp(calculatedChance, 0f, maxAmmoChance);
     }
 
     ObstacleType PickObstacleType(bool excludeSway)
