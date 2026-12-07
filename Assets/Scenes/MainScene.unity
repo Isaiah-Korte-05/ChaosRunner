@@ -202,7 +202,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1112003731}
+      - m_Target: {fileID: 1112003733}
         m_TargetAssemblyTypeName: GameUIController, Assembly-CSharp
         m_MethodName: QuitGame
         m_Mode: 1
@@ -2356,7 +2356,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1112003731}
+      - m_Target: {fileID: 1112003733}
         m_TargetAssemblyTypeName: GameUIController, Assembly-CSharp
         m_MethodName: PlayGame
         m_Mode: 1
@@ -3181,7 +3181,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1112003731}
+      - m_Target: {fileID: 1112003733}
         m_TargetAssemblyTypeName: GameUIController, Assembly-CSharp
         m_MethodName: ReturnToMainMenu
         m_Mode: 1
@@ -3361,7 +3361,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1098953636}
-  - component: {fileID: 1098953635}
+  - component: {fileID: 1098953637}
   m_Layer: 0
   m_Name: GameManager
   m_TagString: Untagged
@@ -3369,44 +3369,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1098953635
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1098953634}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a378db28b7ecc404eae17af1e87c25df, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  spawnManager: {fileID: 476789548}
-  gameUI: {fileID: 1112003731}
-  ScoreText: {fileID: 1781407083}
-  LivesText: {fileID: 795340202}
-  playerLives: 5
-  playerScore: 0
-  remainingLives: 0
-  checkpoint: 15
-  maxAmmo: 5
-  gameSpeedupFactor: 1.01
-  minSpawnInterval: 1.5
-  maxSpawnInterval: 2
-  checkpointPauseDuration: 4
-  shieldIsActive: 0
-  shieldTime: 5
-  shieldVisual: {fileID: 1112793008}
-  shieldFillImage: {fileID: 1933574809}
-  scoreBar: {fileID: 2070299992}
-  healthBar: {fileID: 819359044}
-  ammoBar: {fileID: 1080757855}
-  checkpointCountdown: {fileID: 2075184744}
-  damageFlashUI: {fileID: 1531127552}
-  shieldFlashUI: {fileID: 1833214540}
-  checkpointFlashUI: {fileID: 834107106}
-  checkpointCompleteVisual: {fileID: 1300708095}
-  state: 0
 --- !u!4 &1098953636
 Transform:
   m_ObjectHideFlags: 0
@@ -3422,6 +3384,32 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1098953637
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1098953634}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a378db28b7ecc404eae17af1e87c25df, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameManager
+  spawnManager: {fileID: 476789548}
+  gameUI: {fileID: 1112003733}
+  playerLives: 5
+  playerScore: 0
+  remainingLives: 0
+  checkpoint: 15
+  maxAmmo: 5
+  gameSpeedupFactor: 1.01
+  minSpawnInterval: 1.5
+  maxSpawnInterval: 2
+  checkpointPauseDuration: 4
+  shieldIsActive: 0
+  shieldTime: 5
+  state: 0
 --- !u!1 &1101419706
 GameObject:
   m_ObjectHideFlags: 0
@@ -3589,7 +3577,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1112003732}
-  - component: {fileID: 1112003731}
+  - component: {fileID: 1112003733}
   m_Layer: 0
   m_Name: GameUIController
   m_TagString: Untagged
@@ -3597,26 +3585,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1112003731
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1112003730}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f1e252a7a6853ff458cadd771ab86c23, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GameUIController
-  mainMenuPanel: {fileID: 135647772}
-  pausePanel: {fileID: 243614806}
-  gameOverPanel: {fileID: 947454058}
-  howToPlayPanel: {fileID: 699022055}
-  gameOverDetailText: {fileID: 601292450}
-  gameInfoText: {fileID: 1579886433}
-  state: 0
-  gameManager: {fileID: 1098953635}
 --- !u!4 &1112003732
 Transform:
   m_ObjectHideFlags: 0
@@ -3632,6 +3600,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1112003733
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1112003730}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f1e252a7a6853ff458cadd771ab86c23, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameUIController
+  gameManager: {fileID: 1098953637}
+  mainMenuPanel: {fileID: 135647772}
+  pausePanel: {fileID: 243614806}
+  gameOverPanel: {fileID: 947454058}
+  howToPlayPanel: {fileID: 699022055}
+  gameInfoText: {fileID: 1579886433}
+  gameOverDetailText: {fileID: 601292450}
+  ScoreText: {fileID: 1781407083}
+  LivesText: {fileID: 795340202}
+  shieldVisual: {fileID: 6354135915072783592, guid: 1d9dd3b9c2314034c9862b97e6955bee, type: 3}
+  shieldFillImage: {fileID: 1933574809}
+  scoreBar: {fileID: 2070299992}
+  healthBar: {fileID: 819359044}
+  ammoBar: {fileID: 1080757855}
+  checkpointCountdown: {fileID: 2075184744}
+  damageFlashUI: {fileID: 1531127552}
+  shieldFlashUI: {fileID: 1833214540}
+  checkpointFlashUI: {fileID: 834107106}
+  checkpointCompleteVisual: {fileID: 1300708095}
 --- !u!1 &1112793008
 GameObject:
   m_ObjectHideFlags: 0
@@ -5315,7 +5314,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1112003731}
+      - m_Target: {fileID: 1112003733}
         m_TargetAssemblyTypeName: GameUIController, Assembly-CSharp
         m_MethodName: RestartGame
         m_Mode: 1
@@ -5664,7 +5663,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1112003731}
+      - m_Target: {fileID: 1112003733}
         m_TargetAssemblyTypeName: GameUIController, Assembly-CSharp
         m_MethodName: RestartGame
         m_Mode: 1
@@ -6353,7 +6352,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1112003731}
+      - m_Target: {fileID: 1112003733}
         m_TargetAssemblyTypeName: GameUIController, Assembly-CSharp
         m_MethodName: ShowHowToPlay
         m_Mode: 1
@@ -6486,7 +6485,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1112003731}
+      - m_Target: {fileID: 1112003733}
         m_TargetAssemblyTypeName: GameUIController, Assembly-CSharp
         m_MethodName: CloseHowToPlay
         m_Mode: 1
@@ -7046,7 +7045,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1112003731}
+      - m_Target: {fileID: 1112003733}
         m_TargetAssemblyTypeName: GameUIController, Assembly-CSharp
         m_MethodName: ReturnToMainMenu
         m_Mode: 1
@@ -7743,7 +7742,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1112003731}
+      - m_Target: {fileID: 1112003733}
         m_TargetAssemblyTypeName: GameUIController, Assembly-CSharp
         m_MethodName: ResumeGame
         m_Mode: 1

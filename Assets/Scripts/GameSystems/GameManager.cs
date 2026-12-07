@@ -2,19 +2,16 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections;
+using Unity.VisualScripting;
 
 public class GameManager : MonoBehaviour
 {
+    [Header("Game Sub-Managers")]
     public SpawnManager spawnManager;
-
-    [Header("UI Objects")]
     public GameUIController gameUI;
 
-    public TextMeshProUGUI ScoreText;
-    public TextMeshProUGUI LivesText;
-
     [Header("Initial Game Values")]
-    public int playerLives = 1;
+    public int playerLives = 5;
     public int playerScore = 0;
     public int remainingLives = 0;
     public int checkpoint = 15;
@@ -36,31 +33,18 @@ public class GameManager : MonoBehaviour
     [Header("Shield Settings")]
     public bool shieldIsActive = false;
     public float shieldTime = 5f;
-    public GameObject shieldVisual;
     private Coroutine shieldRoutine;
-
-    [Header("Bar UI References")]
-    public Image shieldFillImage;    
-    public Image scoreBar;
-    public Image healthBar;
-    public Image ammoBar;
-    public Image checkpointCountdown;
-
-    [Header("Visual Feedback References")]
-    public GameObject damageFlashUI;         // Optional: Full-screen red flash image for losing a life
-    public GameObject shieldFlashUI;         // Optional: Full-screen flash image for shield activation
-    public GameObject checkpointFlashUI;     // Optional: Full-screen flash image for reaching a checkpoint
-    public GameObject checkpointCompleteVisual;
 
     public enum GameState
     {
+        Menu,
         Playing,
-        Won,
-        Lost
+        Paused,
+        GameOver
     }
 
-    [Header("Misc. Settings")]
-    public GameState state = GameState.Playing;
+    [Header("Game State")]
+    public GameState state = GameState.Menu;
     public static GameManager Instance { get; private set; }
 
     void Start()
@@ -83,7 +67,7 @@ public class GameManager : MonoBehaviour
             spawnTimer = 0f;
             nextSpawnTime = Random.Range(minSpawnInterval, maxSpawnInterval);
 
-            if(spawnManager == null)
+            if (spawnManager == null)
             {
                 Debug.LogWarning("SpawnManager not assigned in GameManager.");
                 return;
@@ -94,34 +78,37 @@ public class GameManager : MonoBehaviour
 
     void UpdateUI()
     {
-        if (ScoreText != null)
-            ScoreText.text = "[ " + playerScore + " <color=#ffffff>/</color> " + checkpoint + " ]";
-
-        if (LivesText != null)
-            LivesText.text = "[ " + remainingLives + " <color=#ffffff>/</color> " + playerLives + " ]";
-
-        // --- AMMO BAR FILL (fills up to max ammo) ---
-        if(ammoBar != null)
+        if (gameUI != null)
         {
-            ammoBar.fillAmount = (float)ammo / maxAmmo;
-        }
+            if (gameUI.ScoreText != null)
+                gameUI.ScoreText.text = "[ " + playerScore + " <color=#ffffff>/</color> " + checkpoint + " ]";
 
-        // --- HEALTH BAR FILL (Counts down as lives are lost) ---
-        if (healthBar != null && playerLives > 0)
-        {
-            healthBar.fillAmount = (float)remainingLives / playerLives;
-        }
+            if (gameUI.LivesText != null)
+                gameUI.LivesText.text = "[ " + remainingLives + " <color=#ffffff>/</color> " + playerLives + " ]";
 
-        // --- CHECKPOINT PROGRESS BAR FILL (Counts up towards next checkpoint) ---
-        if (scoreBar != null)
-        {
-            if (checkpoint > 0)
+            // --- AMMO BAR FILL (fills up to max ammo) ---
+            if (gameUI.ammoBar != null)
             {
-                scoreBar.fillAmount = Mathf.Clamp01((float)playerScore / checkpoint);
+                gameUI.ammoBar.fillAmount = (float)ammo / maxAmmo;
             }
-            else
+
+            // --- HEALTH BAR FILL (Counts down as lives are lost) ---
+            if (gameUI.healthBar != null && playerLives > 0)
             {
-                scoreBar.fillAmount = 1f;
+                gameUI.healthBar.fillAmount = (float)remainingLives / playerLives;
+            }
+
+            // --- CHECKPOINT PROGRESS BAR FILL (Counts up towards next checkpoint) ---
+            if (gameUI.scoreBar != null)
+            {
+                if (checkpoint > 0)
+                {
+                    gameUI.scoreBar.fillAmount = Mathf.Clamp01((float)playerScore / checkpoint);
+                }
+                else
+                {
+                    gameUI.scoreBar.fillAmount = 1f;
+                }
             }
         }
     }
@@ -143,12 +130,9 @@ public class GameManager : MonoBehaviour
             checkpointPassed++;
             remainingLives++;
             playerLives++;
-            checkpoint += (int) ((float)checkpoint * 1+((float)checkpointPassed * Mathf.Pow(0.8f, checkpointPassed)));
+            checkpoint += (int)((float)checkpoint * 1 + ((float)checkpointPassed * Mathf.Pow(0.8f, checkpointPassed)));
             CheckpointPause();
-            if(checkpointFlashUI != null)
-            {
-                StartCoroutine(FlashScreen(checkpointFlashUI));
-            }
+            gameUI.TriggerCheckpointFeedback();
             UpdateUI();
         }
 
@@ -179,34 +163,18 @@ public class GameManager : MonoBehaviour
         DeactivateShield(); // Deactivate shield when reaching a checkpoint
         nextSpawnTime = checkpointPauseDuration;
 
-        if (checkpointCountdown != null)
+        if (gameUI != null && gameUI.checkpointCountdown != null)
         {
             if (checkpointPauseRoutine != null) StopCoroutine(checkpointPauseRoutine);
-            checkpointPauseRoutine = StartCoroutine(CheckpointCountdown());
+            checkpointPauseRoutine = StartCoroutine(gameUI.CheckpointCountdown());
         }
     }
 
-    IEnumerator CheckpointCountdown()
+    public void ResumeFromCheckpoint()
     {
-        checkpointCountdown.gameObject.SetActive(true);
-        checkpointCompleteVisual.SetActive(true);
-        checkpointCountdown.fillAmount = 1f; // Start full
-        float elapsedTime = 0f;
-
-        while (elapsedTime < checkpointPauseDuration)
-        {
-            elapsedTime += Time.deltaTime;
-            float remainingTime = Mathf.Clamp(checkpointPauseDuration - elapsedTime, 0f, checkpointPauseDuration);
-
-            checkpointCountdown.fillAmount = remainingTime / checkpointPauseDuration;
-
-            yield return null;
-        }
-
-        checkpointCountdown.gameObject.SetActive(false);
-        checkpointCompleteVisual.SetActive(false);
         checkpointPauseRoutine = null;
     }
+
     public void LoseAttempt()
     {
         if (state != GameState.Playing) return;
@@ -214,12 +182,11 @@ public class GameManager : MonoBehaviour
         remainingLives--;
         UpdateUI();
 
-        if(remainingLives <= 0) { LoseGame(); }
+        if (remainingLives <= 0) { LoseGame(); }
     }
 
     void LoseGame()
     {
-        state = GameState.Lost;
         Time.timeScale = 0f;
 
         if (gameUI != null) gameUI.TriggerGameOver();
@@ -241,8 +208,8 @@ public class GameManager : MonoBehaviour
     public void ActivateShield()
     {
         // picking up another shield will reset the timer
-        if(shieldRoutine != null) StopCoroutine(shieldRoutine);
-        shieldRoutine = StartCoroutine(ShieldCountdown());
+        if (shieldRoutine != null) StopCoroutine(shieldRoutine);
+        shieldRoutine = StartCoroutine(gameUI.ShieldCountdown());
     }
 
     public void DeactivateShield()
@@ -254,61 +221,9 @@ public class GameManager : MonoBehaviour
         }
 
         shieldIsActive = false;
-        if (shieldVisual != null) shieldVisual.SetActive(false);
-
-        if (shieldFillImage != null) shieldFillImage.gameObject.SetActive(false);
+        gameUI.DisableShieldVisual();
     }
 
-    IEnumerator ShieldCountdown()
-    {
-        shieldIsActive = true;
-        if (shieldVisual != null) shieldVisual.SetActive(true);
-
-        if (shieldFillImage != null)
-        {
-            shieldFillImage.gameObject.SetActive(true);
-            shieldFillImage.fillAmount = 1f; // Start full
-        }
-
-        float elapsedTime = 0f;
-
-        while (elapsedTime < shieldTime)
-        {
-            // Account for timeScale if your game speeds up or pauses
-            elapsedTime += Time.unscaledDeltaTime;
-            float remainingTime = Mathf.Clamp(shieldTime - elapsedTime, 0f, shieldTime);
-
-            // Update the UI fill amount from 1 down to 0
-            if (shieldFillImage != null)
-            {
-                shieldFillImage.fillAmount = remainingTime / shieldTime;
-            }
-
-            yield return null;
-        }
-
-        shieldIsActive = false;
-        if (shieldVisual != null) shieldVisual.SetActive(false);
-        if (shieldFillImage != null) shieldFillImage.gameObject.SetActive(false);
-        shieldRoutine = null;
-    }
-
-    public void TriggerShieldHitFeedback()
-    {
-        if (shieldFlashUI != null)
-            StartCoroutine(FlashScreen(shieldFlashUI));
-    }
-
-    public void TriggerDamageFeedback()
-    {
-        if (damageFlashUI != null)
-            StartCoroutine(FlashScreen(damageFlashUI));
-    }
-
-    IEnumerator FlashScreen(GameObject flashUI)
-    {
-        flashUI.SetActive(true);
-        yield return new WaitForSeconds(0.25f);
-        flashUI.SetActive(false);
-    }
+    public void TriggerShieldHitFeedback(){ if(gameUI != null) gameUI.TriggerShieldHitFeedback(); }
+    public void TriggerDamageFeedback() { if (gameUI != null) gameUI.TriggerDamageFeedback(); }
 }
