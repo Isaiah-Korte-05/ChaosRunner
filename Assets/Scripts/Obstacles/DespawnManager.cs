@@ -2,7 +2,16 @@ using UnityEngine;
 
 public class DespawnManager : MonoBehaviour
 {
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip damageClip;
+    [SerializeField] private AudioClip shieldDamageClip;
     public GameManager GameManager;
+
+    private void Awake()
+    {
+        if (audioSource == null)
+            audioSource = GetComponent<AudioSource>();
+    }
     void Start()
     {
         // Automatically find the GameManager in the scene at runtime
@@ -20,7 +29,11 @@ public class DespawnManager : MonoBehaviour
 
         if (other.CompareTag("Player"))
         {
-            Destroy(gameObject);
+            if (GameManager == null)
+            {
+                Destroy(gameObject);
+                return;
+            }
 
             // ONLY DECREASE LIFE IF SHIELD INACTIVE
             if (!GameManager.shieldIsActive)
@@ -28,12 +41,23 @@ public class DespawnManager : MonoBehaviour
                 GameManager.TriggerDamageFeedback();
                 // GAME MANAGER DECREASE LIFE HERE
                 GameManager.LoseAttempt();
+                PlayClip(damageClip);
             }
             else
             {
                 GameManager.TriggerShieldHitFeedback();
                 GameManager.DeactivateShield();
+                PlayClip(shieldDamageClip);
             }
+
+            Destroy(gameObject);
+        }
+    }
+    public void PlayClip(AudioClip clip)
+    {
+        if (clip != null)
+        {
+            AudioSource.PlayClipAtPoint(clip, transform.position);
         }
     }
 }
