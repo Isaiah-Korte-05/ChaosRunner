@@ -15,6 +15,7 @@ public class GameManager : MonoBehaviour
     private int ammo = 0;
     private int checkpointPassed = 0;
     private int coinsCollected = 0;
+    public int obstaclesAvoided = 0;
 
     [Header("Spawn Settings")]
     public float gameSpeedupFactor = 1.01f; // how much the game speeds up each time the player scores

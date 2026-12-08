@@ -25,6 +25,7 @@ public class DespawnManager : MonoBehaviour
 
             // GAME MANAGER INCREASE SCORE HERE
             GameManager.AddScore();
+            GameManager.obstaclesAvoided++; // Increment the obstacles avoided counter
         }
 
         if (other.CompareTag("Player"))
