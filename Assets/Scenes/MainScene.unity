@@ -3408,7 +3408,7 @@ MonoBehaviour:
   gameSpeedupFactor: 1.01
   minSpawnInterval: 1.5
   maxSpawnInterval: 2
-  checkpointPauseDuration: 2
+  checkpointPauseDuration: 3
   shieldIsActive: 0
   shieldTime: 5
   audioSource: {fileID: 1098953638}
