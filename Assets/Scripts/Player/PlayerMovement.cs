@@ -11,7 +11,6 @@ public class PlayerMovement : MonoBehaviour
     public float normalHeight = 2f;
     public float crouchHeight = 1f;
     public float crouchTransitionSpeed = 15f;
-
     // Drag your character's visual model/mesh object here in the Inspector!
     public Transform playerVisual;
 
@@ -21,9 +20,9 @@ public class PlayerMovement : MonoBehaviour
     private Vector3 normalVisualScale;
     private Vector3 crouchVisualScale;
 
+    [Header("Jump Settings")]
     public float targetJumpHeight = 3f;
     public float timeToApex = 0.35f;
-    public float fallMultiplier = 2.2f;
     public LayerMask groundLayer;
     public Transform groundCheck;
     public float groundCheckRadius = 0.2f;
@@ -31,7 +30,8 @@ public class PlayerMovement : MonoBehaviour
     private Rigidbody rb;
     private bool isGrounded;
 
-    private float gravity;
+    private float ascentGravity;
+    private float descentGravity;
     private float initialJumpVelocity;
 
     void Start()
@@ -82,11 +82,12 @@ public class PlayerMovement : MonoBehaviour
 
     void CalculateJumpPhysics()
     {
-        if (timeToApex > 0f)
-        {
-            gravity = (-2f * targetJumpHeight) / (timeToApex * timeToApex);
-            initialJumpVelocity = (2f * targetJumpHeight) / timeToApex;
-        }
+        float safeApexTime = Mathf.Max(0.01f, timeToApex);
+        float safeDescentTime = Mathf.Max(0.01f, timeToApex);
+
+        initialJumpVelocity = (2f * targetJumpHeight) / safeApexTime;
+        ascentGravity = (-2f * targetJumpHeight) / (safeApexTime * safeApexTime);
+        descentGravity = (-2f * targetJumpHeight) / (safeDescentTime * safeDescentTime);
     }
 
     void Update()
@@ -116,10 +117,7 @@ public class PlayerMovement : MonoBehaviour
         float xDifference = targetX - transform.position.x;
         float targetXVelocity = xDifference * laneChangeSpeed;
 
-        float currentGravity = gravity;
-
-        if (rb.linearVelocity.y < 0f) { currentGravity *= fallMultiplier; }
-
+        float currentGravity = rb.linearVelocity.y < 0f ? descentGravity : ascentGravity;
         float newVelocityY = rb.linearVelocity.y + (currentGravity * Time.fixedDeltaTime);
 
         rb.linearVelocity = new Vector3(targetXVelocity, newVelocityY, 0f);
