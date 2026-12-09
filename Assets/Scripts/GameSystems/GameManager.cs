@@ -1,64 +1,81 @@
-using System.Security.Cryptography.X509Certificates;
-using TMPro;
-using UnityEditor;
 using UnityEngine;
-using System.Collections;
 
 public class GameManager : MonoBehaviour
 {
+    [Header("Game Sub-Managers")]
     public SpawnManager spawnManager;
+    public GameUIController gameUI;
 
-    public TextMeshProUGUI ScoreText;
-    public TextMeshProUGUI LivesText;
-    public TextMeshProUGUI StatusText;
-    public TextMeshProUGUI AmmoText;
-    public TextMeshProUGUI CheckpointText;
-
-    public int playerLives = 1;
+    [Header("Initial Game Values")]
+    public int playerLives = 5;
     public int playerScore = 0;
     public int remainingLives = 0;
     public int checkpoint = 15;
+    public int maxAmmo = 5;
+    private int ammo = 0;
     private int checkpointPassed = 0;
+    private int coinsCollected = 0;
+    public int obstaclesAvoided = 0;
 
+    [Header("Spawn Settings")]
+    public float gameSpeedupFactor = 1.01f; // how much the game speeds up each time the player scores
+    private float maxSpeedupFactor = 5.0f; // maximum speedup factor to prevent the game from becoming too fast
     public float minSpawnInterval = 1.5f;
     public float maxSpawnInterval = 2f;
     private float spawnTimer;
     private float nextSpawnTime;
+    public float checkpointPauseDuration = 4f; // Duration of pause when reaching a checkpoint
+    private Coroutine checkpointPauseRoutine;
 
-    public bool isPlaying = true;
-
-    public int startingAmmo = 10;
-    private int ammo;
-
+    [Header("Shield Settings")]
     public bool shieldIsActive = false;
     public float shieldTime = 5f;
-    public GameObject shieldVisual;
     private Coroutine shieldRoutine;
+
+    [Header("Sounds")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioSource musicSource;
+    [SerializeField] private AudioClip gameplayMusicClip;
+    [SerializeField] private AudioClip gameOverClip;
+    [SerializeField] private AudioClip checkpointClip;
 
     public enum GameState
     {
+        Menu,
         Playing,
-        Won,
-        Lost
+        Paused,
+        GameOver
     }
-    public GameState state = GameState.Playing;
+
+    [Header("Game State")]
+    public GameState state = GameState.Menu;
     public static GameManager Instance { get; private set; }
 
-    void Start()
+    private void Awake()
     {
-        ammo = startingAmmo;
-        remainingLives = playerLives;
-        UpdateUI();
-        nextSpawnTime = Random.Range(minSpawnInterval, maxSpawnInterval);
-        if (StatusText != null) { 
-            StatusText.gameObject.SetActive(false);
+        if (audioSource == null)
+            audioSource = GetComponent<AudioSource>();
+
+        if (musicSource != null)
+        {
+            musicSource.clip = gameplayMusicClip;
+            musicSource.loop = true;
+            musicSource.playOnAwake = false;
         }
     }
 
+    void Start()
+    {
+        ammo = maxAmmo;
+        remainingLives = playerLives;
+        UpdateUI();
+        nextSpawnTime = Random.Range(minSpawnInterval, maxSpawnInterval);
+        DeactivateShield(); // Ensure shield is not active at the start
+    }
 
     void Update()
     {
-        if (!isPlaying) return;
+        if (state != GameState.Playing) return;
 
         spawnTimer += Time.deltaTime;
 
@@ -67,83 +84,133 @@ public class GameManager : MonoBehaviour
             spawnTimer = 0f;
             nextSpawnTime = Random.Range(minSpawnInterval, maxSpawnInterval);
 
-            int spawnCount = Random.Range(1, 3);
-            for (int i = 0; i < spawnCount; i++)
+            if (spawnManager == null)
             {
-                spawnManager.SpawnObject();
+                Debug.LogWarning("SpawnManager not assigned in GameManager.");
+                return;
             }
+            spawnManager.SpawnWave();
         }
     }
 
     void UpdateUI()
     {
-        if (ScoreText != null)
-            ScoreText.text = "Obstacles Avoided: " + playerScore;
+        if (gameUI != null)
+        {
+            if (gameUI.ScoreText != null)
+                gameUI.ScoreText.text = "[ " + playerScore + " <color=#ffffff>/</color> " + checkpoint + " ]";
 
-        if(CheckpointText != null)
-            CheckpointText.text = "Next Checkpoint: " + checkpoint;
+            if (gameUI.LivesText != null)
+                gameUI.LivesText.text = "[ " + remainingLives + " <color=#ffffff>/</color> " + playerLives + " ]";
 
-        if (LivesText != null)
-            LivesText.text = "Lives Left: " + remainingLives + " / " + playerLives;
+            // --- AMMO BAR FILL (fills up to max ammo) ---
+            if (gameUI.ammoBar != null)
+            {
+                gameUI.ammoBar.fillAmount = (float)ammo / maxAmmo;
+            }
 
-        if (AmmoText != null)
-            AmmoText.text = "Ammo: " + ammo;
+            // --- HEALTH BAR FILL (Counts down as lives are lost) ---
+            if (gameUI.healthBar != null && playerLives > 0)
+            {
+                gameUI.healthBar.fillAmount = (float)remainingLives / playerLives;
+            }
+
+            // --- CHECKPOINT PROGRESS BAR FILL (Counts up towards next checkpoint) ---
+            if (gameUI.scoreBar != null)
+            {
+                if (checkpoint > 0)
+                {
+                    gameUI.scoreBar.fillAmount = Mathf.Clamp01((float)playerScore / checkpoint);
+                }
+                else
+                {
+                    gameUI.scoreBar.fillAmount = 1f;
+                }
+            }
+        }
     }
 
     //called when triggered to add point to score
     public void AddScore()
     {
-        if (!isPlaying)
-            return;
+        if (state != GameState.Playing) return;
 
         playerScore++;
         UpdateUI();
 
-        Debug.Log("Obstacles avoided: " +  playerScore);
-        Time.timeScale *= 1.01f;
+        // Increase speed of game as score increases
+        Time.timeScale = Mathf.Min(Time.timeScale * gameSpeedupFactor, maxSpeedupFactor);
+        Time.fixedDeltaTime = 0.02f * Time.timeScale; // Adjust fixedDeltaTime to match new timeScale
 
-        if(playerScore >= checkpoint)
+        if (playerScore >= checkpoint)
         {
             checkpointPassed++;
-            remainingLives++;
-            checkpoint += (int) ((float)checkpoint * 1+((float)checkpointPassed * Mathf.Pow(0.8f, checkpointPassed)));
+            //remainingLives++;
+            //playerLives++;
+            remainingLives = Mathf.Min(remainingLives + 1, playerLives); // Maxes out possible lives, can swap back to previous system
+            checkpoint += (int)((float)checkpoint * 1 + ((float)checkpointPassed * Mathf.Pow(0.8f, checkpointPassed)));
             CheckpointPause();
+            gameUI.TriggerCheckpointFeedback();
             UpdateUI();
         }
 
     }
 
+    public void AddCoin()
+    {
+        coinsCollected++;
+    }
+
+    public void AddAmmo()
+    {
+        if (ammo < maxAmmo)
+        {
+            ammo++;
+            UpdateUI();
+        }
+    }
+
+    public int GetCoinCount()
+    {
+        return coinsCollected;
+    }
+
     public void CheckpointPause()
     {
+        PlayClip(checkpointClip);
         spawnManager.DestroyAllSpawnedObjects();
-        nextSpawnTime = 4f;
+        DeactivateShield(); // Deactivate shield when reaching a checkpoint
+        nextSpawnTime = checkpointPauseDuration;
 
+        if (gameUI != null && gameUI.checkpointCountdown != null)
+        {
+            if (checkpointPauseRoutine != null) StopCoroutine(checkpointPauseRoutine);
+            checkpointPauseRoutine = StartCoroutine(gameUI.CheckpointCountdown());
+        }
     }
+
+    public void ResumeFromCheckpoint()
+    {
+        checkpointPauseRoutine = null;
+    }
+
     public void LoseAttempt()
     {
-        if (!isPlaying)
-        {
-            return;
-        }
+        if (state != GameState.Playing) return;
 
         remainingLives--;
         UpdateUI();
 
-        if(remainingLives <= 0) { LoseGame(); }
+        if (remainingLives <= 0) { LoseGame(); }
     }
 
     void LoseGame()
     {
-        isPlaying = false;
-        state = GameState.Lost;
         Time.timeScale = 0f;
-
-        if (StatusText != null)
-        {
-            StatusText.gameObject.SetActive(true);
-            StatusText.text = "GAME OVER!";
-        }
-
+        StopGameplayMusic();
+        if (gameUI != null) gameUI.TriggerGameOver();
+        else Debug.LogWarning("Assign Game UI on PlayerLose.");
+        PlayClip(gameOverClip);
     }
 
     public bool CanShoot()
@@ -161,8 +228,8 @@ public class GameManager : MonoBehaviour
     public void ActivateShield()
     {
         // picking up another shield will reset the timer
-        if(shieldRoutine != null) StopCoroutine(shieldRoutine);
-        shieldRoutine = StartCoroutine(ShieldCountdown());
+        if (shieldRoutine != null) StopCoroutine(shieldRoutine);
+        shieldRoutine = StartCoroutine(gameUI.ShieldCountdown());
     }
 
     public void DeactivateShield()
@@ -174,18 +241,62 @@ public class GameManager : MonoBehaviour
         }
 
         shieldIsActive = false;
-        if (shieldVisual != null) shieldVisual.SetActive(false);
+        gameUI.DisableShieldVisual();
     }
 
-    IEnumerator ShieldCountdown()
+    public void TriggerShieldHitFeedback(){ if(gameUI != null) gameUI.TriggerShieldHitFeedback(); }
+    public void TriggerDamageFeedback() { if (gameUI != null) gameUI.TriggerDamageFeedback(); }
+    public void PlayClip(AudioClip clip)
     {
-        shieldIsActive = true;
-        if (shieldVisual != null) shieldVisual.SetActive(true);
+        if (audioSource == null)
+            audioSource = GetComponent<AudioSource>();
 
-        yield return new WaitForSeconds(shieldTime);
+        if (audioSource != null && clip != null)
+        {
+            audioSource.PlayOneShot(clip);
+        }
+    }
 
-        shieldIsActive = false;
-        if (shieldVisual != null) shieldVisual.SetActive(false);
-        shieldRoutine = null;
+    public void StartNewGameplayMusic()
+    {
+        if (musicSource == null) return;
+
+        if (gameplayMusicClip != null)
+            musicSource.clip = gameplayMusicClip;
+
+        if (musicSource.clip == null) return;
+
+        musicSource.Stop();
+        musicSource.time = 0f;
+        musicSource.Play();
+    }
+
+    public void PauseGameplayMusic()
+    {
+        if (musicSource != null && musicSource.isPlaying)
+        {
+            musicSource.Pause();
+        }
+    }
+    public void ResumeGameplayMusic()
+    {
+        if (musicSource == null) return;
+
+        if (gameplayMusicClip != null && musicSource.clip != gameplayMusicClip)
+            musicSource.clip = gameplayMusicClip;
+
+        if (!musicSource.isPlaying && musicSource.time > 0f)
+            musicSource.UnPause();
+        else if (!musicSource.isPlaying)
+            musicSource.Play();
+    }
+
+    public void StopGameplayMusic()
+    {
+        if (musicSource != null)
+        {
+            musicSource.Stop();
+            musicSource.time = 0f;
+        }
     }
 }

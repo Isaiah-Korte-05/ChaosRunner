@@ -6,9 +6,10 @@ public class ProjectileLauncher : MonoBehaviour
 {
     public GameObject projectilePrefab;
     public Transform firePoint;
-    public float launchForce = 18f;
     public float fireCooldown = 0.5f;
     private float nextShotTime;
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip projectileThrowClip;
 
     public GameManager GameManager;
     void Start()
@@ -28,19 +29,16 @@ public class ProjectileLauncher : MonoBehaviour
 
     void Shoot()
     {
-        GameObject obj = Instantiate(projectilePrefab, firePoint.position, firePoint.rotation);
-        Rigidbody rb = obj.GetComponent<Rigidbody>();
-
-        if(rb == null)
-        {
-            Debug.LogError("Projectile prefab needs RigidBody and ProjectileImpact");
-            Destroy(obj);
-            return;
-        }
-
+        Instantiate(projectilePrefab, firePoint.position, firePoint.rotation);
+        PlayClip(projectileThrowClip);
         GameManager.shotFired();
-        rb.AddForce(firePoint.forward * launchForce, ForceMode.Impulse);
-        Destroy(obj, 1f);
         nextShotTime = Time.time + fireCooldown;
+    }
+    public void PlayClip(AudioClip clip)
+    {
+        if (clip != null)
+        {
+            AudioSource.PlayClipAtPoint(clip, transform.position);
+        }
     }
 }   
