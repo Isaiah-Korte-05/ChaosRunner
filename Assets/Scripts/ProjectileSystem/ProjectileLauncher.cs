@@ -8,6 +8,8 @@ public class ProjectileLauncher : MonoBehaviour
     public Transform firePoint;
     public float fireCooldown = 0.5f;
     private float nextShotTime;
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip projectileThrowClip;
 
     public GameManager GameManager;
     void Start()
@@ -28,7 +30,15 @@ public class ProjectileLauncher : MonoBehaviour
     void Shoot()
     {
         Instantiate(projectilePrefab, firePoint.position, firePoint.rotation);
+        PlayClip(projectileThrowClip);
         GameManager.shotFired();
         nextShotTime = Time.time + fireCooldown;
+    }
+    public void PlayClip(AudioClip clip)
+    {
+        if (clip != null)
+        {
+            AudioSource.PlayClipAtPoint(clip, transform.position);
+        }
     }
 }   

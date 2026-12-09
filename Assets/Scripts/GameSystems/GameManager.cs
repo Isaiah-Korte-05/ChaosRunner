@@ -1,8 +1,4 @@
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
-using System.Collections;
-using Unity.VisualScripting;
 
 public class GameManager : MonoBehaviour
 {
@@ -19,6 +15,7 @@ public class GameManager : MonoBehaviour
     private int ammo = 0;
     private int checkpointPassed = 0;
     private int coinsCollected = 0;
+    public int obstaclesAvoided = 0;
 
     [Header("Spawn Settings")]
     public float gameSpeedupFactor = 1.01f; // how much the game speeds up each time the player scores
@@ -35,6 +32,13 @@ public class GameManager : MonoBehaviour
     public float shieldTime = 5f;
     private Coroutine shieldRoutine;
 
+    [Header("Sounds")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioSource musicSource;
+    [SerializeField] private AudioClip gameplayMusicClip;
+    [SerializeField] private AudioClip gameOverClip;
+    [SerializeField] private AudioClip checkpointClip;
+
     public enum GameState
     {
         Menu,
@@ -46,6 +50,19 @@ public class GameManager : MonoBehaviour
     [Header("Game State")]
     public GameState state = GameState.Menu;
     public static GameManager Instance { get; private set; }
+
+    private void Awake()
+    {
+        if (audioSource == null)
+            audioSource = GetComponent<AudioSource>();
+
+        if (musicSource != null)
+        {
+            musicSource.clip = gameplayMusicClip;
+            musicSource.loop = true;
+            musicSource.playOnAwake = false;
+        }
+    }
 
     void Start()
     {
@@ -128,8 +145,9 @@ public class GameManager : MonoBehaviour
         if (playerScore >= checkpoint)
         {
             checkpointPassed++;
-            remainingLives++;
-            playerLives++;
+            //remainingLives++;
+            //playerLives++;
+            remainingLives = Mathf.Min(remainingLives + 1, playerLives); // Maxes out possible lives, can swap back to previous system
             checkpoint += (int)((float)checkpoint * 1 + ((float)checkpointPassed * Mathf.Pow(0.8f, checkpointPassed)));
             CheckpointPause();
             gameUI.TriggerCheckpointFeedback();
@@ -159,6 +177,7 @@ public class GameManager : MonoBehaviour
 
     public void CheckpointPause()
     {
+        PlayClip(checkpointClip);
         spawnManager.DestroyAllSpawnedObjects();
         DeactivateShield(); // Deactivate shield when reaching a checkpoint
         nextSpawnTime = checkpointPauseDuration;
@@ -188,9 +207,10 @@ public class GameManager : MonoBehaviour
     void LoseGame()
     {
         Time.timeScale = 0f;
-
+        StopGameplayMusic();
         if (gameUI != null) gameUI.TriggerGameOver();
         else Debug.LogWarning("Assign Game UI on PlayerLose.");
+        PlayClip(gameOverClip);
     }
 
     public bool CanShoot()
@@ -226,4 +246,57 @@ public class GameManager : MonoBehaviour
 
     public void TriggerShieldHitFeedback(){ if(gameUI != null) gameUI.TriggerShieldHitFeedback(); }
     public void TriggerDamageFeedback() { if (gameUI != null) gameUI.TriggerDamageFeedback(); }
+    public void PlayClip(AudioClip clip)
+    {
+        if (audioSource == null)
+            audioSource = GetComponent<AudioSource>();
+
+        if (audioSource != null && clip != null)
+        {
+            audioSource.PlayOneShot(clip);
+        }
+    }
+
+    public void StartNewGameplayMusic()
+    {
+        if (musicSource == null) return;
+
+        if (gameplayMusicClip != null)
+            musicSource.clip = gameplayMusicClip;
+
+        if (musicSource.clip == null) return;
+
+        musicSource.Stop();
+        musicSource.time = 0f;
+        musicSource.Play();
+    }
+
+    public void PauseGameplayMusic()
+    {
+        if (musicSource != null && musicSource.isPlaying)
+        {
+            musicSource.Pause();
+        }
+    }
+    public void ResumeGameplayMusic()
+    {
+        if (musicSource == null) return;
+
+        if (gameplayMusicClip != null && musicSource.clip != gameplayMusicClip)
+            musicSource.clip = gameplayMusicClip;
+
+        if (!musicSource.isPlaying && musicSource.time > 0f)
+            musicSource.UnPause();
+        else if (!musicSource.isPlaying)
+            musicSource.Play();
+    }
+
+    public void StopGameplayMusic()
+    {
+        if (musicSource != null)
+        {
+            musicSource.Stop();
+            musicSource.time = 0f;
+        }
+    }
 }

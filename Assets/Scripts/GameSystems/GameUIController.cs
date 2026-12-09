@@ -38,6 +38,10 @@ public class GameUIController : MonoBehaviour
     public GameObject checkpointFlashUI;
     public GameObject checkpointCompleteVisual;
 
+    [Header("Button Sounds")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip buttonClip;
+
 
     private static bool playImmediatelyAfterReload = false;
     private bool showingInstructions;
@@ -45,10 +49,21 @@ public class GameUIController : MonoBehaviour
 
     void Awake()
     {
+        if (audioSource == null)
+            audioSource = GetComponent<AudioSource>();
         // Pause before the first physics update in this scene.
         bool startPlaying = playImmediatelyAfterReload;
         playImmediatelyAfterReload = false;
         SetState(startPlaying ? GameManager.GameState.Playing : GameManager.GameState.Menu);
+
+        if (startPlaying && gameManager != null)
+        {
+            gameManager.StartNewGameplayMusic();
+        }
+        else if (gameManager != null)
+        {
+            gameManager.StopGameplayMusic();
+        }
     }
     void Update()
     {
@@ -75,20 +90,35 @@ public class GameUIController : MonoBehaviour
         if (gameInfoText != null)
             gameInfoText.SetActive(next == GameManager.GameState.Playing);
     }
-    public void PlayGame() { SetState(GameManager.GameState.Playing); }
+    public void PlayGame() {
+        PlayClip(buttonClip);
+        SetState(GameManager.GameState.Playing);
+        if (gameManager != null)
+            gameManager.StartNewGameplayMusic();
+    }
     public void PauseGame()
     {
+        PlayClip(buttonClip);
         if (gameManager.state == GameManager.GameState.Playing) {
             timeScaleBeforePause = Time.timeScale;
             SetState(GameManager.GameState.Paused);
+            if (gameManager != null)
+                gameManager.PauseGameplayMusic();
         }
     }
     public void ResumeGame()
     {
-        if (gameManager.state == GameManager.GameState.Paused) SetState(GameManager.GameState.Playing);
+        PlayClip(buttonClip);
+        if (gameManager.state == GameManager.GameState.Paused)
+        {
+            SetState(GameManager.GameState.Playing);
+            if (gameManager != null)
+                gameManager.ResumeGameplayMusic();
+        }
     }
     public void ShowHowToPlay()
     {
+        PlayClip(buttonClip);
         if (gameManager.state != GameManager.GameState.Menu || howToPlayPanel == null) return;
         showingInstructions = true;
         if (mainMenuPanel != null) mainMenuPanel.SetActive(false);
@@ -96,6 +126,7 @@ public class GameUIController : MonoBehaviour
     }
     public void CloseHowToPlay()
     {
+        PlayClip(buttonClip);
         showingInstructions = false;
         if (howToPlayPanel != null) howToPlayPanel.SetActive(false);
         if (mainMenuPanel != null && gameManager.state == GameManager.GameState.Menu)
@@ -103,14 +134,29 @@ public class GameUIController : MonoBehaviour
     }
     public void RestartGame()
     {
-        Time.timeScale = 1f;
-        playImmediatelyAfterReload = true;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        StartCoroutine(PlayClipAndReloadScene(true));
     }
+
     public void ReturnToMainMenu()
     {
+        StartCoroutine(PlayClipAndReloadScene(false));
+    }
+
+    private IEnumerator PlayClipAndReloadScene(bool immediatePlay)
+    {
+        PlayClip(buttonClip);
+
+        float delay = buttonClip != null ? buttonClip.length : 0f;
+        if (delay > 0f)
+        {
+            yield return new WaitForSecondsRealtime(delay);
+        }
+
+        if (gameManager != null)
+            gameManager.StopGameplayMusic();
+
         Time.timeScale = 1f;
-        playImmediatelyAfterReload = false;
+        playImmediatelyAfterReload = immediatePlay;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
     public void TriggerGameOver()
@@ -120,10 +166,10 @@ public class GameUIController : MonoBehaviour
         {
             if (gameManager.playerScore == 1)
                 gameOverDetailText.text =
-                    "You avoided <color=#00ffff>" + gameManager.playerScore + "</color> obstacle!";
+                    "You avoided <color=#00ffff>" + gameManager.obstaclesAvoided + "</color> obstacle!";
             else
                 gameOverDetailText.text =
-                    "You avoided <color=#00ffff>" + gameManager.playerScore + "</color> obstacles!";
+                    "You avoided <color=#00ffff>" + gameManager.obstaclesAvoided + "</color> obstacles!";
         }
         else
         {
@@ -134,6 +180,7 @@ public class GameUIController : MonoBehaviour
     }
     public void QuitGame()
     {
+        PlayClip(buttonClip);
 #if UNITY_EDITOR
         Debug.Log("Quit selected. Test quitting in a built game.");
 #else
@@ -224,5 +271,16 @@ Application.Quit();
         }
 
         gameManager.DeactivateShield(); // Deactivate shield when the timer runs out
+    }
+
+    public void PlayClip(AudioClip clip)
+    {
+        if (audioSource == null)
+            audioSource = GetComponent<AudioSource>();
+
+        if (audioSource != null && clip != null)
+        {
+            audioSource.PlayOneShot(clip);
+        }
     }
 }
