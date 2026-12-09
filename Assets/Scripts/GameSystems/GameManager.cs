@@ -19,7 +19,7 @@ public class GameManager : MonoBehaviour
 
     [Header("Spawn Settings")]
     public float gameSpeedupFactor = 1.01f; // how much the game speeds up each time the player scores
-    private float maxSpeedupFactor = 5.0f; // maximum speedup factor to prevent the game from becoming too fast
+    private float maxSpeedupFactor = 3.0f; // maximum speedup factor to prevent the game from becoming too fast
     public float minSpawnInterval = 1.5f;
     public float maxSpawnInterval = 2f;
     private float spawnTimer;

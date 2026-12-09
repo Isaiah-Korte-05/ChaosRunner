@@ -4085,7 +4085,7 @@ MonoBehaviour:
   gameOverDetailText: {fileID: 601292450}
   ScoreText: {fileID: 1781407083}
   LivesText: {fileID: 795340202}
-  shieldVisual: {fileID: 6354135915072783592, guid: 1d9dd3b9c2314034c9862b97e6955bee, type: 3}
+  shieldVisual: {fileID: 1112793008}
   shieldFillImage: {fileID: 1933574809}
   scoreBar: {fileID: 2070299992}
   healthBar: {fileID: 819359044}
@@ -5933,7 +5933,7 @@ GameObject:
   - component: {fileID: 1462617387}
   m_Layer: 0
   m_Name: BackWall
-  m_TagString: Despawn
+  m_TagString: AmmoDespawn
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0

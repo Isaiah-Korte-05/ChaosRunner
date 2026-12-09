@@ -18,7 +18,7 @@ public class ProjectileImpact : MonoBehaviour
             PlayClip(damageClip);
             Destroy(gameObject);
         }
-        else if (other.CompareTag("Despawn"))
+        else if (other.CompareTag("AmmoDespawn"))
         {
             Destroy(gameObject);
         }
