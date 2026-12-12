@@ -594,7 +594,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: b77c3953330d00048ab454cbd80698aa, type: 2}
+  - {fileID: 2100000, guid: 842a1a447ed23fe429b762b47fc263e2, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2093,18 +2093,18 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpawnManager
   obstacleTypes:
-  - name: LowBlock
-    prefab: {fileID: 9144749981302401450, guid: b19979fd153755c40978b6a83f89073b, type: 3}
+  - name: Crate (Low)
+    prefab: {fileID: 7006787866230868994, guid: d86f478b0adb7fa4bb8d56eba6d4c06b, type: 3}
     weight: 4
     minScore: 0
     yOffset: 0
-  - name: TallWall
-    prefab: {fileID: 9091254774734585763, guid: 329dad634c0f6fc468d8ddf772e5f98b, type: 3}
+  - name: Rock (Tall)
+    prefab: {fileID: 1186388452664334066, guid: 26e4c2b4cab20b7438d7ab280b7c5487, type: 3}
     weight: 2
     minScore: 0
-    yOffset: 2.4
-  - name: SwayWall
-    prefab: {fileID: 6199573159344741629, guid: 82ad3fd7c4995b7469d151f29d74c351, type: 3}
+    yOffset: 1.5
+  - name: MovingBarrel(Sway)
+    prefab: {fileID: 822859588768714946, guid: 7ff7744adf37aa148a5db506a3372cca, type: 3}
     weight: 1
     minScore: 20
     yOffset: 0
@@ -9040,6 +9040,63 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2136077926}
   m_CullTransparentMesh: 1
+--- !u!1001 &6969108098572383564
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1186388452664334066, guid: 26e4c2b4cab20b7438d7ab280b7c5487, type: 3}
+      propertyPath: m_Name
+      value: Rock2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2751065898490537185, guid: 26e4c2b4cab20b7438d7ab280b7c5487, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -3.28
+      objectReference: {fileID: 0}
+    - target: {fileID: 2751065898490537185, guid: 26e4c2b4cab20b7438d7ab280b7c5487, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.65
+      objectReference: {fileID: 0}
+    - target: {fileID: 2751065898490537185, guid: 26e4c2b4cab20b7438d7ab280b7c5487, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 7.35746
+      objectReference: {fileID: 0}
+    - target: {fileID: 2751065898490537185, guid: 26e4c2b4cab20b7438d7ab280b7c5487, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2751065898490537185, guid: 26e4c2b4cab20b7438d7ab280b7c5487, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2751065898490537185, guid: 26e4c2b4cab20b7438d7ab280b7c5487, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2751065898490537185, guid: 26e4c2b4cab20b7438d7ab280b7c5487, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2751065898490537185, guid: 26e4c2b4cab20b7438d7ab280b7c5487, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2751065898490537185, guid: 26e4c2b4cab20b7438d7ab280b7c5487, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2751065898490537185, guid: 26e4c2b4cab20b7438d7ab280b7c5487, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 26e4c2b4cab20b7438d7ab280b7c5487, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -9054,3 +9111,4 @@ SceneRoots:
   - {fileID: 1112003732}
   - {fileID: 469170734}
   - {fileID: 286311823}
+  - {fileID: 6969108098572383564}
