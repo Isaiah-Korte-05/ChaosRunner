@@ -28,4 +28,12 @@ public class SineSway : MonoBehaviour
         p.x = Mathf.Lerp(startX, targetX, t);
         transform.position = p;
     }
+
+    // After a certain number of waves, increase the sway frequency and allow sway across all lanes
+    public void IncreaseSway()
+    {
+        frequency *= 1.5f; // Increase the sway frequency by 50%
+        startX = -3f; // Reset startX to the left lane
+        targetX = 3f; // Set targetX to the right lane
+    }
 }

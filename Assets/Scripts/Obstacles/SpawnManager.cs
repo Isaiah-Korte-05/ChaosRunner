@@ -10,6 +10,7 @@ public class ObstacleType
     [Min(0f)] public float weight = 1f;  // 0 = never spawns
     public int minScore = 0;             // unlocks once playerScore reaches this
     public float yOffset = 0f;           // raises tall obstacles so they sit on the ground
+    public float rotationOffset = 0f;      // rotates the obstacle around the Y-axis
 }
 
 public class SpawnManager : MonoBehaviour
@@ -97,16 +98,15 @@ public class SpawnManager : MonoBehaviour
     private void SpawnAtPoint(Transform targetPoint, bool excludeSway)
     {
         GameObject prefabToSpawn;
-        float yOffset = 0f;
-        // Calculate the current shield chance based on the player's score
-        float currentShieldChance = GetCurrentShieldChance();
-
+        float rotationOffset = 0f;
+        float yOffset;
         // Check if we should spawn a shield instead of an obstacle
-        if (shieldPrefab != null && Random.value < currentShieldChance)
+        if (shieldPrefab != null && Random.value < GetCurrentShieldChance())
         {
             prefabToSpawn = shieldPrefab;
             yOffset = shieldYOffset;
         }
+        // Check if we should spawn ammo instead of an obstacle
         else if (ammoPrefab != null && Random.value < GetCurrentAmmoChance())
         {
             prefabToSpawn = ammoPrefab;
@@ -122,11 +122,12 @@ public class SpawnManager : MonoBehaviour
             }
             prefabToSpawn = type.prefab;
             yOffset = type.yOffset;
+            rotationOffset = type.rotationOffset;
         }
         spawnedObjects.Add(Instantiate(
             prefabToSpawn,
             targetPoint.position + Vector3.up * yOffset,
-            targetPoint.rotation * Quaternion.Euler(0, 180, 0)
+            targetPoint.rotation * Quaternion.Euler(rotationOffset, 180, 0)
         ));
     }
 
