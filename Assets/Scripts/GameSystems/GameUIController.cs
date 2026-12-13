@@ -21,6 +21,7 @@ public class GameUIController : MonoBehaviour
     public TMP_Text gameOverDetailText;
     public TextMeshProUGUI ScoreText;
     public TextMeshProUGUI LivesText;
+    public TextMeshProUGUI CheckpointText;
 
     [Header("Game Object Visuals")]
     public GameObject shieldVisual;
@@ -219,12 +220,19 @@ Application.Quit();
         flashUI.SetActive(false);
     }
 
-    public IEnumerator CheckpointCountdown()
+    public IEnumerator CheckpointCountdown(int checkpointPassed)
     {
         float checkpointPauseDuration = gameManager.checkpointPauseDuration;
         checkpointCountdown.gameObject.SetActive(true);
         checkpointCompleteVisual.SetActive(true);
         checkpointCountdown.fillAmount = 1f; // Start full
+
+        if (CheckpointText != null && gameManager != null)
+        {
+            CheckpointText.gameObject.SetActive(true);
+            CheckpointText.text = $"Checkpoint #{checkpointPassed} Passed!";
+        }
+
         float elapsedTime = 0f;
 
         while (elapsedTime < checkpointPauseDuration)
@@ -239,6 +247,8 @@ Application.Quit();
 
         checkpointCountdown.gameObject.SetActive(false);
         checkpointCompleteVisual.SetActive(false);
+        if (CheckpointText != null)
+            CheckpointText.gameObject.SetActive(false);
         gameManager.ResumeFromCheckpoint(); // Resume the game after the countdown
     }
 

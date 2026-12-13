@@ -1,3 +1,4 @@
+using UnityEditor.Rendering;
 using UnityEngine;
 
 public class SineSway : MonoBehaviour
@@ -8,17 +9,22 @@ public class SineSway : MonoBehaviour
     private float startX;
     private float targetX;
     private float spawnTime;
+    private bool expandedToAllLanes = false;
 
     void Start()
     {
-        startX = transform.position.x;
         spawnTime = Time.time;
 
-        // Center-lane obstacles drift to a random side lane; edge-lane ones drift to the center
-        if (Mathf.Abs(startX) < 0.1f)
-            targetX = Random.value < 0.5f ? -laneSpacing : laneSpacing;
-        else
-            targetX = 0f;
+        if (!expandedToAllLanes)
+        {
+            startX = transform.position.x;
+
+            // Center-lane obstacles drift to a random side lane; edge-lane ones drift to the center
+            if (Mathf.Abs(startX) < 0.1f)
+                targetX = Random.value < 0.5f ? -laneSpacing : laneSpacing;
+            else
+                targetX = 0f;
+        }
     }
 
     void Update()
@@ -32,7 +38,7 @@ public class SineSway : MonoBehaviour
     // After a certain number of waves, increase the sway frequency and allow sway across all lanes
     public void IncreaseSway()
     {
-        frequency *= 1.5f; // Increase the sway frequency by 50%
+        expandedToAllLanes = true;
         startX = -3f; // Reset startX to the left lane
         targetX = 3f; // Set targetX to the right lane
     }

@@ -89,7 +89,7 @@ public class GameManager : MonoBehaviour
                 Debug.LogWarning("SpawnManager not assigned in GameManager.");
                 return;
             }
-            spawnManager.SpawnWave();
+            spawnManager.SpawnWave(checkpointPassed);
         }
     }
 
@@ -185,7 +185,7 @@ public class GameManager : MonoBehaviour
         if (gameUI != null && gameUI.checkpointCountdown != null)
         {
             if (checkpointPauseRoutine != null) StopCoroutine(checkpointPauseRoutine);
-            checkpointPauseRoutine = StartCoroutine(gameUI.CheckpointCountdown());
+            checkpointPauseRoutine = StartCoroutine(gameUI.CheckpointCountdown(checkpointPassed));
         }
     }
 

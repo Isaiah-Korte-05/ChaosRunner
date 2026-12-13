@@ -2099,20 +2099,28 @@ MonoBehaviour:
     minScore: 0
     yOffset: 0
     rotationOffset: 0
+    obstacleType: 3
   - name: Rock (Tall)
     prefab: {fileID: 1186388452664334066, guid: 26e4c2b4cab20b7438d7ab280b7c5487, type: 3}
     weight: 2
-    minScore: 0
+    minScore: 1
     yOffset: 1.5
     rotationOffset: 0
+    obstacleType: 2
   - name: MovingBarrel(Sway)
     prefab: {fileID: 822859588768714946, guid: 7ff7744adf37aa148a5db506a3372cca, type: 3}
-    weight: 1
-    minScore: 20
+    weight: 2
+    minScore: 2
     yOffset: 0
     rotationOffset: 90
+    obstacleType: 1
   twoObstacleChance: 0.4
-  shieldPrefab: {fileID: 6354135915072783592, guid: fa179840d49fda0479de06e79518c407, type: 3}
+  shieldUnlockCheckpoint: 1
+  ammoUnlockCheckpoint: 2
+  fullUnlockCheckpoint: 3
+  threeObstacleChance: 0.25
+  zeroYOffsetChance: 0.35
+  shieldPrefab: {fileID: 8448260874621621631, guid: ac8c02b4510973948aa5942ea0e93f9b, type: 3}
   baseShieldChance: 0.03
   shieldChanceIncreasePerScore: 0.001
   maxShieldChance: 0.2
@@ -2120,7 +2128,7 @@ MonoBehaviour:
   coinPrefab: {fileID: 1387878586559488856, guid: e6e66543439223847b8b737d55450ca4, type: 3}
   coinSpawnChance: 0.6
   coinYOffset: 0
-  ammoPrefab: {fileID: 4772328959433675613, guid: d218c813da220c643ba6ab78fa62d7b6, type: 3}
+  ammoPrefab: {fileID: 6681766636307311056, guid: 6fedbe7e15eb05c4aa5695ac23df102c, type: 3}
   baseAmmoChance: 0.05
   ammoChanceIncreasePerCoin: 0.001
   maxAmmoChance: 0.25
@@ -4088,6 +4096,7 @@ MonoBehaviour:
   gameOverDetailText: {fileID: 601292450}
   ScoreText: {fileID: 1781407083}
   LivesText: {fileID: 795340202}
+  CheckpointText: {fileID: 1300708097}
   shieldVisual: {fileID: 1112793008}
   shieldFillImage: {fileID: 1933574809}
   scoreBar: {fileID: 2070299992}
@@ -4668,6 +4677,7 @@ MonoBehaviour:
   normalHeight: 2
   crouchHeight: 1
   crouchTransitionSpeed: 15
+  crouchTime: 2.75
   playerVisual: {fileID: 0}
   targetJumpHeight: 3.75
   timeToApex: 0.55
@@ -6682,7 +6692,7 @@ RectTransform:
   m_GameObject: {fileID: 1579886433}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.1, y: 0.88, z: 1}
+  m_LocalScale: {x: 0.9, y: 0.88, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 217459687}
@@ -7002,7 +7012,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4278223103
+    rgba: 4278190335
   m_fontColor: {r: 1, g: 0, b: 0, a: 1}
   m_enableVertexGradient: 1
   m_colorMode: 3
