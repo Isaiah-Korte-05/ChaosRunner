@@ -182,11 +182,11 @@ public class GameUIController : MonoBehaviour
     public void QuitGame()
     {
         PlayClip(buttonClip);
-#if UNITY_EDITOR
+        #if UNITY_EDITOR
         Debug.Log("Quit selected. Test quitting in a built game.");
-#else
-Application.Quit();
-#endif
+        #else
+        Application.Quit();
+        #endif
     }
 
     public void TriggerCheckpointFeedback()
