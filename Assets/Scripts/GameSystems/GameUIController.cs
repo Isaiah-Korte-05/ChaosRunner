@@ -21,6 +21,7 @@ public class GameUIController : MonoBehaviour
     public TMP_Text gameOverDetailText;
     public TextMeshProUGUI ScoreText;
     public TextMeshProUGUI LivesText;
+    public TextMeshProUGUI CheckpointText;
 
     [Header("Game Object Visuals")]
     public GameObject shieldVisual;
@@ -181,11 +182,11 @@ public class GameUIController : MonoBehaviour
     public void QuitGame()
     {
         PlayClip(buttonClip);
-#if UNITY_EDITOR
+        #if UNITY_EDITOR
         Debug.Log("Quit selected. Test quitting in a built game.");
-#else
-Application.Quit();
-#endif
+        #else
+        Application.Quit();
+        #endif
     }
 
     public void TriggerCheckpointFeedback()
@@ -219,26 +220,49 @@ Application.Quit();
         flashUI.SetActive(false);
     }
 
-    public IEnumerator CheckpointCountdown()
+    public IEnumerator CheckpointCountdown(int checkpointPassed)
     {
+        if (gameManager == null) yield break;
+
+        const float steps = 6f; // Number of steps for the countdown fill effect
         float checkpointPauseDuration = gameManager.checkpointPauseDuration;
-        checkpointCountdown.gameObject.SetActive(true);
-        checkpointCompleteVisual.SetActive(true);
-        checkpointCountdown.fillAmount = 1f; // Start full
+        if(checkpointCountdown != null)
+        {
+            checkpointCountdown.gameObject.SetActive(true);
+            checkpointCountdown.fillAmount = 1f; // Start full
+        }
+        if(checkpointCompleteVisual != null)
+            checkpointCompleteVisual.SetActive(true);
+
+        if (CheckpointText != null && gameManager != null)
+        {
+            CheckpointText.gameObject.SetActive(true);
+            CheckpointText.text = $"Checkpoint #{checkpointPassed} Passed!";
+        }
+
         float elapsedTime = 0f;
 
         while (elapsedTime < checkpointPauseDuration)
         {
-            elapsedTime += Time.deltaTime;
-            float remainingTime = Mathf.Clamp(checkpointPauseDuration - elapsedTime, 0f, checkpointPauseDuration);
+            if(gameManager.state == GameManager.GameState.Playing)
+            {
+                elapsedTime += Time.unscaledDeltaTime;
+                float remainingFraction = Mathf.Clamp01((checkpointPauseDuration - elapsedTime) / checkpointPauseDuration);
 
-            checkpointCountdown.fillAmount = remainingTime / checkpointPauseDuration;
+                if(checkpointCountdown != null)
+                {
+                    float steppedFraction = Mathf.Ceil(remainingFraction * steps) / steps;
+                    checkpointCountdown.fillAmount = steppedFraction;
+                }
+            }
 
             yield return null;
         }
 
-        checkpointCountdown.gameObject.SetActive(false);
-        checkpointCompleteVisual.SetActive(false);
+        if(checkpointCountdown != null) checkpointCountdown.gameObject.SetActive(false);
+        if(checkpointCompleteVisual != null) checkpointCompleteVisual.SetActive(false);
+        if (CheckpointText != null) CheckpointText.gameObject.SetActive(false);
+        
         gameManager.ResumeFromCheckpoint(); // Resume the game after the countdown
     }
 

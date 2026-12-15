@@ -11,7 +11,9 @@ public class PlayerMovement : MonoBehaviour
     public float normalHeight = 2f;
     public float crouchHeight = 1f;
     public float crouchTransitionSpeed = 15f;
-    // Drag your character's visual model/mesh object here in the Inspector!
+    public float crouchTime = 0.5f; // How long a player is allowed to crouch before they stand up again (if they are holding the crouch button)
+    private float crouchTimer = 0f;
+    private bool crouchExhausted = false;
     public Transform playerVisual;
 
     private CapsuleCollider capsuleCollider;
@@ -100,14 +102,27 @@ public class PlayerMovement : MonoBehaviour
 
         // Handle jump input
         if (groundCheck != null)
-        {
             isGrounded = Physics.CheckSphere(groundCheck.position, groundCheckRadius, groundLayer);
-        }
-
         if (Keyboard.current.spaceKey.wasPressedThisFrame && isGrounded) { Jump(); }
 
         // Handle crouch input
-        bool isCrouching = Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed;
+        bool wantsToCrouch = Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed;
+        if(wantsToCrouch)
+        {
+            if (!crouchExhausted)
+            {
+                crouchTimer += Time.deltaTime;
+                if (crouchTimer >= crouchTime)
+                    crouchExhausted = true;
+            }
+        }
+        else
+        {
+            crouchTimer = 0f;
+            crouchExhausted = false;
+        }
+
+        bool isCrouching = wantsToCrouch && !crouchExhausted;
         HandleCrouch(isCrouching);
     }
 

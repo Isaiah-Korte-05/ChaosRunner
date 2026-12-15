@@ -19,7 +19,7 @@ public class GameManager : MonoBehaviour
 
     [Header("Spawn Settings")]
     public float gameSpeedupFactor = 1.01f; // how much the game speeds up each time the player scores
-    private float maxSpeedupFactor = 5.0f; // maximum speedup factor to prevent the game from becoming too fast
+    private float maxSpeedupFactor = 3.0f; // maximum speedup factor to prevent the game from becoming too fast
     public float minSpawnInterval = 1.5f;
     public float maxSpawnInterval = 2f;
     private float spawnTimer;
@@ -53,6 +53,13 @@ public class GameManager : MonoBehaviour
 
     private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+
         if (audioSource == null)
             audioSource = GetComponent<AudioSource>();
 
@@ -66,11 +73,22 @@ public class GameManager : MonoBehaviour
 
     void Start()
     {
-        ammo = maxAmmo;
-        remainingLives = playerLives;
-        UpdateUI();
-        nextSpawnTime = Random.Range(minSpawnInterval, maxSpawnInterval);
+        ResetGameValues();
         DeactivateShield(); // Ensure shield is not active at the start
+    }
+
+    public void ResetGameValues()
+    {
+        playerScore = 0;
+        remainingLives = playerLives;
+        checkpoint = 15;
+        checkpointPassed = 0;
+        coinsCollected = 0;
+        obstaclesAvoided = 0;
+        ammo = maxAmmo; // Reset ammo to max at the start of the game
+        spawnTimer = 0f;
+        nextSpawnTime = Random.Range(minSpawnInterval, maxSpawnInterval);
+        UpdateUI();
     }
 
     void Update()
@@ -89,7 +107,7 @@ public class GameManager : MonoBehaviour
                 Debug.LogWarning("SpawnManager not assigned in GameManager.");
                 return;
             }
-            spawnManager.SpawnWave();
+            spawnManager.SpawnWave(checkpointPassed);
         }
     }
 
@@ -136,7 +154,6 @@ public class GameManager : MonoBehaviour
         if (state != GameState.Playing) return;
 
         playerScore++;
-        UpdateUI();
 
         // Increase speed of game as score increases
         Time.timeScale = Mathf.Min(Time.timeScale * gameSpeedupFactor, maxSpeedupFactor);
@@ -151,9 +168,9 @@ public class GameManager : MonoBehaviour
             checkpoint += (int)((float)checkpoint * 1 + ((float)checkpointPassed * Mathf.Pow(0.8f, checkpointPassed)));
             CheckpointPause();
             gameUI.TriggerCheckpointFeedback();
-            UpdateUI();
         }
 
+        UpdateUI();
     }
 
     public void AddCoin()
@@ -178,14 +195,16 @@ public class GameManager : MonoBehaviour
     public void CheckpointPause()
     {
         PlayClip(checkpointClip);
-        spawnManager.DestroyAllSpawnedObjects();
+        if (spawnManager != null) spawnManager.DestroyAllSpawnedObjects();
         DeactivateShield(); // Deactivate shield when reaching a checkpoint
+
+        spawnTimer = 0f;
         nextSpawnTime = checkpointPauseDuration;
 
         if (gameUI != null && gameUI.checkpointCountdown != null)
         {
             if (checkpointPauseRoutine != null) StopCoroutine(checkpointPauseRoutine);
-            checkpointPauseRoutine = StartCoroutine(gameUI.CheckpointCountdown());
+            checkpointPauseRoutine = StartCoroutine(gameUI.CheckpointCountdown(checkpointPassed));
         }
     }
 
@@ -218,7 +237,7 @@ public class GameManager : MonoBehaviour
         return state == GameState.Playing && ammo > 0;
     }
 
-    public void shotFired()
+    public void ShotFired()
     {
         if (!CanShoot()) return;
         ammo--;
@@ -229,7 +248,9 @@ public class GameManager : MonoBehaviour
     {
         // picking up another shield will reset the timer
         if (shieldRoutine != null) StopCoroutine(shieldRoutine);
-        shieldRoutine = StartCoroutine(gameUI.ShieldCountdown());
+        shieldIsActive = true;
+        if (gameUI != null)
+            shieldRoutine = StartCoroutine(gameUI.ShieldCountdown());
     }
 
     public void DeactivateShield()
@@ -241,7 +262,7 @@ public class GameManager : MonoBehaviour
         }
 
         shieldIsActive = false;
-        gameUI.DisableShieldVisual();
+        if (gameUI != null) gameUI.DisableShieldVisual();
     }
 
     public void TriggerShieldHitFeedback(){ if(gameUI != null) gameUI.TriggerShieldHitFeedback(); }
