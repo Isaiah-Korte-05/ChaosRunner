@@ -31,7 +31,7 @@ public class ProjectileLauncher : MonoBehaviour
     {
         Instantiate(projectilePrefab, firePoint.position, firePoint.rotation);
         PlayClip(projectileThrowClip);
-        GameManager.shotFired();
+        GameManager.ShotFired();
         nextShotTime = Time.time + fireCooldown;
     }
     public void PlayClip(AudioClip clip)
