@@ -1,10 +1,10 @@
-using UnityEditor.Rendering;
 using UnityEngine;
 
 public class SineSway : MonoBehaviour
 {
     public float laneSpacing = 3f;
     public float frequency = 1.5f;
+    public float rotationSpeed = 90f; 
 
     private float startX;
     private float targetX;
@@ -33,6 +33,13 @@ public class SineSway : MonoBehaviour
         Vector3 p = transform.position;
         p.x = Mathf.Lerp(startX, targetX, t);
         transform.position = p;
+       if((1f-Mathf.Cos((Time.time - spawnTime)*frequency)) == 0)
+        {
+            rotationSpeed *= -1; 
+        }
+
+        float rotationThisFrame = rotationSpeed * Time.time;
+        transform.Rotate(0f, rotationThisFrame, 0f);
     }
 
     // After a certain number of waves, increase the sway frequency and allow sway across all lanes

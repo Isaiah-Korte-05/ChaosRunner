@@ -43,6 +43,13 @@ public class GameUIController : MonoBehaviour
     [SerializeField] private AudioSource audioSource;
     [SerializeField] private AudioClip buttonClip;
 
+    private readonly string[] checkpointTip = new string[]
+    {
+        "TIP: Use SHIFT to crouch!",
+        "TIP: Use W to shoot ammo!",
+        "TIP: Good luck!"
+    };
+
 
     private static bool playImmediatelyAfterReload = false;
     private bool showingInstructions;
@@ -182,11 +189,11 @@ public class GameUIController : MonoBehaviour
     public void QuitGame()
     {
         PlayClip(buttonClip);
-#if UNITY_EDITOR
+        #if UNITY_EDITOR
         Debug.Log("Quit selected. Test quitting in a built game.");
-#else
-Application.Quit();
-#endif
+        #else
+        Application.Quit();
+        #endif
     }
 
     public void TriggerCheckpointFeedback()
@@ -226,7 +233,10 @@ Application.Quit();
 
         const float steps = 6f; // Number of steps for the countdown fill effect
         float checkpointPauseDuration = gameManager.checkpointPauseDuration;
-        if(checkpointCountdown != null)
+        float halfDuration = checkpointPauseDuration * 0.5f;
+        bool shownSecondHalf = false;
+
+        if (checkpointCountdown != null)
         {
             checkpointCountdown.gameObject.SetActive(true);
             checkpointCountdown.fillAmount = 1f; // Start full
@@ -247,6 +257,16 @@ Application.Quit();
             if(gameManager.state == GameManager.GameState.Playing)
             {
                 elapsedTime += Time.unscaledDeltaTime;
+
+                if (!shownSecondHalf && elapsedTime >= halfDuration)
+                {
+                    shownSecondHalf = true;
+                    if (CheckpointText != null && checkpointPassed <= 3)
+                    {
+                        CheckpointText.text = checkpointTip[checkpointPassed - 1]; ;
+                    }
+                }
+
                 float remainingFraction = Mathf.Clamp01((checkpointPauseDuration - elapsedTime) / checkpointPauseDuration);
 
                 if(checkpointCountdown != null)

@@ -177,7 +177,7 @@ public class SpawnManager : MonoBehaviour
         float finalYOffset = type.yOffset;
         if (checkpointPassed >= fullUnlockCheckpoint && type.obstacleType == ObstacleTypeEnum.Tall && Random.value < zeroYOffsetChance)
         {
-            finalYOffset = 0f; // lower tall obstacles to ground level for variety
+            finalYOffset = 1.5f; // lower tall obstacles to ground level for variety
         }
 
         GameObject spawned = Instantiate(
