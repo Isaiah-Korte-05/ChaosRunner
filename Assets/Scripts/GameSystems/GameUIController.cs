@@ -174,10 +174,10 @@ public class GameUIController : MonoBehaviour
         {
             if (gameManager.playerScore == 1)
                 gameOverDetailText.text =
-                    "You avoided <color=#00ffff>" + gameManager.obstaclesAvoided + "</color> obstacle!";
+                    "Final Score: <color=#00ffff> " + 1  + "</color> /n You avoided <color=#00ffff>" + gameManager.obstaclesAvoided + "</color> obstacle!";
             else
                 gameOverDetailText.text =
-                    "You avoided <color=#00ffff>" + gameManager.obstaclesAvoided + "</color> obstacles!";
+                     "Final Score: <color=#00ffff> " + gameManager.playerScore + "</color> \n You avoided <color=#00ffff>" + gameManager.obstaclesAvoided + "</color> obstacles!";
         }
         else
         {
