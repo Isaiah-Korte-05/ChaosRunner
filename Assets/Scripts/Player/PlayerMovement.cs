@@ -89,7 +89,7 @@ public class PlayerMovement : MonoBehaviour
 
         initialJumpVelocity = (2f * targetJumpHeight) / safeApexTime;
         ascentGravity = (-2f * targetJumpHeight) / (safeApexTime * safeApexTime);
-        descentGravity = (-2f * targetJumpHeight) / (safeDescentTime * safeDescentTime);
+        descentGravity = ((-2f * targetJumpHeight) / (safeDescentTime * safeDescentTime)) *0.6f;
     }
 
     void Update()
